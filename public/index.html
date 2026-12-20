@@ -1,213 +1,796 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pasteup – custom wall posters</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#e8e7e3;--ink:#17130f;--mut:#6b655b;--teal:#2d6a67;--mus:#e3a52b;--red:#d4452a;--cr:#f2e8d2}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font:16px/1.5 Archivo,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.disp{font-weight:900;font-stretch:62%;line-height:.9;letter-spacing:.01em}
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:16px 28px;background:var(--bg)}
-header nav{display:flex;gap:26px}
-header a,header button{text-decoration:none;font-weight:600;font-size:15px}
-.brand{font-size:30px}
-.btn{display:inline-block;padding:13px 22px;border:2px solid var(--ink);font-weight:700;text-decoration:none}
-.btn.f{background:var(--ink);color:var(--bg)}
-#hero{position:relative;height:100svh;min-height:640px;overflow:hidden}
-.word{position:absolute;left:0;right:0;top:9vh;text-align:center;font-size:25vw;color:#d9d8d2;user-select:none;pointer-events:none}
-#stage{position:absolute;inset:0 0 130px;perspective:1600px;cursor:grab;touch-action:pan-y}
-#stage:active{cursor:grabbing}
-#ring{position:absolute;left:50%;top:36%;width:0;height:0;transform-style:preserve-3d}
-.card{position:absolute;width:var(--w);height:calc(var(--w)*1.3333);left:calc(var(--w)/-2);top:calc(var(--w)/-1.5);transform-style:preserve-3d}
-.card i{position:absolute;inset:0;background:center/cover;backface-visibility:hidden;box-shadow:0 8px 28px #0004}
-.card i.b{transform:rotateY(180deg)}
-.card i::after{content:"";position:absolute;inset:0;background:#0c0a08;opacity:var(--sh,0)}
-.cap{position:absolute;left:0;right:0;bottom:0;height:130px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 28px;background:linear-gradient(transparent,var(--bg) 45%)}
-.cap h1{font-size:clamp(34px,5vw,58px)}
-.cap p{color:var(--mut)}
-.cap div:last-child{display:flex;gap:10px;flex-wrap:wrap}
-section{max-width:1320px;margin:0 auto;padding:90px 28px}
-h2{font-size:clamp(46px,8vw,110px);margin-bottom:10px}
-.lead{color:var(--mut);max-width:52ch;margin-bottom:28px}
-#studio .lead{margin-bottom:48px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
-.chips button{border:2px solid var(--ink);padding:6px 14px;font-weight:600}
-.chips .on{background:var(--ink);color:var(--bg)}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:48px}
-.t{text-align:left;display:block;position:relative}
-.hot{position:absolute;top:10px;left:10px;z-index:1;background:var(--red);color:#fff;font-style:normal;font-weight:700;font-size:13px;padding:2px 10px}
-.t:nth-child(even){transform:translateY(36px)}
-.t img{width:100%;display:block;box-shadow:0 10px 30px #0003;transition:transform .25s}
-.t:hover img{transform:translateY(-6px) rotate(-1deg)}
-.t b{display:block;margin-top:12px}
-.t span{color:var(--mut);font-size:14px}
-#studio .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:start}
-.pv{position:sticky;top:72px}
-.cvw{background:#d6d4ce;padding:22px}
-#cv{display:block;margin:auto;width:auto;max-width:100%;max-height:calc(100svh - 250px);cursor:grab;touch-action:none;box-shadow:0 14px 40px #0005}
-#cv:active{cursor:grabbing}
-.hint{color:var(--mut);font-size:14px;margin-top:8px}
-.grp{border-top:2px solid var(--ink);padding:12px 0 6px;margin-bottom:6px}
-.grp summary{font-weight:800;font-size:20px;cursor:pointer;padding-bottom:6px}
-.ctl .sl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:8px 0;font-weight:600}
-.sl output{font-weight:400;color:var(--mut)}
-.sl input{grid-column:1/-1;width:100%;accent-color:var(--ink)}
-.ctl .chips button:disabled{opacity:.4;cursor:not-allowed}
-.ctl .chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.drop{display:block;border:2px dashed var(--ink);padding:18px;text-align:center;margin-bottom:18px;cursor:pointer}
-.drop.over{background:#fff7}
-.ctl label{display:block;font-weight:700;margin:4px 0}
-.ctl input[type=text]{width:100%;padding:10px;border:2px solid var(--ink);background:transparent;margin-bottom:12px}
-.ctl .cols{display:flex;gap:16px;margin-bottom:12px}
-.bk{border-top:2px solid var(--ink);margin:14px 0;padding-top:10px}
-.bk div{display:flex;justify-content:space-between}
-.bk .tot{font-weight:900;font-size:24px}
-dialog{border:0;padding:0;width:min(920px,94vw);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#000a}
-.pg{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:24px}
-.pg img{width:100%;display:block;box-shadow:0 12px 40px #0003}
-.pg h2{font-size:56px}
-.x{float:right;font-weight:700}
-.qty{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
-.qty button{border:2px solid var(--ink);width:36px;height:36px}
-#cart{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:40;padding:24px;overflow:auto;transform:translateX(105%);transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column;gap:12px}
-#cart.open{transform:none;box-shadow:-10px 0 40px #0004}
-.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:start;border-bottom:1px solid #0002;padding:10px 0}
-.row img{width:64px;height:80px;object-fit:cover}
-.row small{display:block;color:var(--mut)}
-.row .q button{border:1px solid var(--ink);width:26px;margin-right:6px}
-#co form{display:grid;gap:10px;padding:24px}
-#co input{padding:10px;border:2px solid var(--ink);background:transparent}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 20px;z-index:60;transition:transform .3s}
-#toast.on{transform:translate(-50%,0)}
-footer{padding:40px 28px;color:var(--mut);text-align:center}
-@media(max-width:760px){
-header{padding:12px 16px}header nav{gap:14px}header a,header button{white-space:nowrap;font-size:14px}.brand{font-size:24px}
-.cap{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:0 16px}
-#studio .wrap,.pg{grid-template-columns:1fr}
-.pv{position:static}
-.t:nth-child(even){transform:none}
-section{padding:70px 16px}
-}
-</style>
-</head>
-<body>
-<!--
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pasteup – custom wall posters</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #e8e7e3;
+        --ink: #17130f;
+        --mut: #6b655b;
+        --teal: #2d6a67;
+        --mus: #e3a52b;
+        --red: #d4452a;
+        --cr: #f2e8d2;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font:
+          16px/1.5 Archivo,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        background: none;
+        border: 0;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 2px;
+      }
+      .disp {
+        font-weight: 900;
+        font-stretch: 62%;
+        line-height: 0.9;
+        letter-spacing: 0.01em;
+      }
+      header {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 28px;
+        background: var(--bg);
+      }
+      header nav {
+        display: flex;
+        gap: 26px;
+      }
+      header a,
+      header button {
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .brand {
+        font-size: 30px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 13px 22px;
+        border: 2px solid var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .btn.f {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      #hero {
+        position: relative;
+        height: 100svh;
+        min-height: 640px;
+        overflow: hidden;
+      }
+      .word {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 9vh;
+        text-align: center;
+        font-size: 25vw;
+        color: #d9d8d2;
+        user-select: none;
+        pointer-events: none;
+      }
+      #stage {
+        position: absolute;
+        inset: 0 0 130px;
+        perspective: 1600px;
+        cursor: grab;
+        touch-action: pan-y;
+      }
+      #stage:active {
+        cursor: grabbing;
+      }
+      #ring {
+        position: absolute;
+        left: 50%;
+        top: 36%;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+      }
+      .card {
+        position: absolute;
+        width: var(--w);
+        height: calc(var(--w) * 1.3333);
+        left: calc(var(--w) / -2);
+        top: calc(var(--w) / -1.5);
+        transform-style: preserve-3d;
+      }
+      .card i {
+        position: absolute;
+        inset: 0;
+        background: center/cover;
+        backface-visibility: hidden;
+        box-shadow: 0 8px 28px #0004;
+      }
+      .card i.b {
+        transform: rotateY(180deg);
+      }
+      .card i::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #0c0a08;
+        opacity: var(--sh, 0);
+      }
+      .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 0 28px;
+        background: linear-gradient(transparent, var(--bg) 45%);
+      }
+      .cap h1 {
+        font-size: clamp(34px, 5vw, 58px);
+      }
+      .cap p {
+        color: var(--mut);
+      }
+      .cap div:last-child {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      section {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 90px 28px;
+      }
+      h2 {
+        font-size: clamp(46px, 8vw, 110px);
+        margin-bottom: 10px;
+      }
+      .lead {
+        color: var(--mut);
+        max-width: 52ch;
+        margin-bottom: 28px;
+      }
+      #studio .lead {
+        margin-bottom: 48px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 6px 0 18px;
+      }
+      .chips button {
+        border: 2px solid var(--ink);
+        padding: 6px 14px;
+        font-weight: 600;
+      }
+      .chips .on {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 48px;
+      }
+      .t {
+        text-align: left;
+        display: block;
+        position: relative;
+      }
+      .hot {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 1;
+        background: var(--red);
+        color: #fff;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 2px 10px;
+      }
+      .t:nth-child(even) {
+        transform: translateY(36px);
+      }
+      .t img {
+        width: 100%;
+        display: block;
+        box-shadow: 0 10px 30px #0003;
+        transition: transform 0.25s;
+      }
+      .t:hover img {
+        transform: translateY(-6px) rotate(-1deg);
+      }
+      .t b {
+        display: block;
+        margin-top: 12px;
+      }
+      .t span {
+        color: var(--mut);
+        font-size: 14px;
+      }
+      #studio .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 40px;
+        align-items: start;
+      }
+      .pv {
+        position: sticky;
+        top: 72px;
+      }
+      .cvw {
+        background: #d6d4ce;
+        padding: 22px;
+      }
+      #cv {
+        display: block;
+        margin: auto;
+        width: auto;
+        max-width: 100%;
+        max-height: calc(100svh - 250px);
+        cursor: grab;
+        touch-action: none;
+        box-shadow: 0 14px 40px #0005;
+      }
+      #cv:active {
+        cursor: grabbing;
+      }
+      .hint {
+        color: var(--mut);
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      .grp {
+        border-top: 2px solid var(--ink);
+        padding: 12px 0 6px;
+        margin-bottom: 6px;
+      }
+      .grp summary {
+        font-weight: 800;
+        font-size: 20px;
+        cursor: pointer;
+        padding-bottom: 6px;
+      }
+      .ctl .sl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 12px;
+        margin: 8px 0;
+        font-weight: 600;
+      }
+      .sl output {
+        font-weight: 400;
+        color: var(--mut);
+      }
+      .sl input {
+        grid-column: 1/-1;
+        width: 100%;
+        accent-color: var(--ink);
+      }
+      .ctl .chips button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .ctl .chips [aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .drop {
+        display: block;
+        border: 2px dashed var(--ink);
+        padding: 18px;
+        text-align: center;
+        margin-bottom: 18px;
+        cursor: pointer;
+      }
+      .drop.over {
+        background: #fff7;
+      }
+      .ctl label {
+        display: block;
+        font-weight: 700;
+        margin: 4px 0;
+      }
+      .ctl input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid var(--ink);
+        background: transparent;
+        margin-bottom: 12px;
+      }
+      .ctl .cols {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+      .bk {
+        border-top: 2px solid var(--ink);
+        margin: 14px 0;
+        padding-top: 10px;
+      }
+      .bk div {
+        display: flex;
+        justify-content: space-between;
+      }
+      .bk .tot {
+        font-weight: 900;
+        font-size: 24px;
+      }
+      dialog {
+        border: 0;
+        padding: 0;
+        width: min(920px, 94vw);
+        background: var(--bg);
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #000a;
+      }
+      .pg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        padding: 24px;
+      }
+      .pg img {
+        width: 100%;
+        display: block;
+        box-shadow: 0 12px 40px #0003;
+      }
+      .pg h2 {
+        font-size: 56px;
+      }
+      .x {
+        float: right;
+        font-weight: 700;
+      }
+      .qty {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 6px 0 18px;
+      }
+      .qty button {
+        border: 2px solid var(--ink);
+        width: 36px;
+        height: 36px;
+      }
+      #cart {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(420px, 100%);
+        background: var(--bg);
+        z-index: 40;
+        padding: 24px;
+        overflow: auto;
+        transform: translateX(105%);
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #cart.open {
+        transform: none;
+        box-shadow: -10px 0 40px #0004;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 64px 1fr auto;
+        gap: 12px;
+        align-items: start;
+        border-bottom: 1px solid #0002;
+        padding: 10px 0;
+      }
+      .row img {
+        width: 64px;
+        height: 80px;
+        object-fit: cover;
+      }
+      .row small {
+        display: block;
+        color: var(--mut);
+      }
+      .row .q button {
+        border: 1px solid var(--ink);
+        width: 26px;
+        margin-right: 6px;
+      }
+      #co form {
+        display: grid;
+        gap: 10px;
+        padding: 24px;
+      }
+      #co input {
+        padding: 10px;
+        border: 2px solid var(--ink);
+        background: transparent;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translate(-50%, 80px);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 10px 20px;
+        z-index: 60;
+        transition: transform 0.3s;
+      }
+      #toast.on {
+        transform: translate(-50%, 0);
+      }
+      footer {
+        padding: 40px 28px;
+        color: var(--mut);
+        text-align: center;
+      }
+      @media (max-width: 760px) {
+        header {
+          padding: 12px 16px;
+        }
+        header nav {
+          gap: 14px;
+        }
+        header a,
+        header button {
+          white-space: nowrap;
+          font-size: 14px;
+        }
+        .brand {
+          font-size: 24px;
+        }
+        .cap {
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 8px;
+          padding: 0 16px;
+        }
+        #studio .wrap,
+        .pg {
+          grid-template-columns: 1fr;
+        }
+        .pv {
+          position: static;
+        }
+        .t:nth-child(even) {
+          transform: none;
+        }
+        section {
+          padding: 70px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--
   PASTEUP: front-end for a custom wall poster store. One file, no build step.
   Cart is saved in this browser (localStorage). Accounts, admin, payments and
   design-file storage need a backend (Supabase + Razorpay): see the checkout comment in JS.
 -->
-<header>
-  <a class="brand disp" href="#hero">PASTEUP</a>
-  <nav>
-    <a href="#shop">Shop</a>
-    <a href="#studio">Poster studio</a>
-    <button id="cb">Cart (<span id="cc">0</span>)</button>
-  </nav>
-</header>
+    <header>
+      <a class="brand disp" href="#hero">PASTEUP</a>
+      <nav>
+        <a href="#shop">Shop</a>
+        <a href="#studio">Poster studio</a>
+        <button id="cb">Cart (<span id="cc">0</span>)</button>
+      </nav>
+    </header>
 
-<main>
-<div id="hero">
-  <div class="word disp" aria-hidden="true">PASTEUP</div>
-  <div id="stage" aria-label="Rotating gallery of posters"><div id="ring"></div></div>
-  <div class="cap">
-    <div><h1 class="disp" id="cn">Loading</h1><p id="cs"></p></div>
-    <div><button class="btn f" id="cv1">View</button><button class="btn" id="cv2">Quick add</button><a class="btn" href="#studio">Design your own poster</a></div>
-  </div>
-</div>
+    <main>
+      <div id="hero">
+        <div class="word disp" aria-hidden="true">PASTEUP</div>
+        <div id="stage" aria-label="Rotating gallery of posters">
+          <div id="ring"></div>
+        </div>
+        <div class="cap">
+          <div>
+            <h1 class="disp" id="cn">Loading</h1>
+            <p id="cs"></p>
+          </div>
+          <div>
+            <button class="btn f" id="cv1">View</button
+            ><button class="btn" id="cv2">Quick add</button
+            ><a class="btn" href="#studio">Design your own poster</a>
+          </div>
+        </div>
+      </div>
 
-<section id="shop">
-  <h2 class="disp">Stick it on the wall</h2>
-  <p class="lead">Wall posters in three sizes and two finishes. Printed in small runs, shipped across India. Want your own photo on the wall? Use the poster studio below.</p>
-  <div class="chips" id="flt"><button class="on" data-f="all">All</button></div>
-  <div id="grid"></div>
-</section>
+      <section id="shop">
+        <h2 class="disp">Stick it on the wall</h2>
+        <p class="lead">
+          Wall posters in three sizes and two finishes. Printed in small runs,
+          shipped across India. Want your own photo on the wall? Use the poster
+          studio below.
+        </p>
+        <div class="chips" id="flt">
+          <button class="on" data-f="all">All</button>
+        </div>
+        <div id="grid"></div>
+      </section>
 
-<section id="studio">
-  <h2 class="disp">Poster studio</h2>
-  <p class="lead">Upload a photo, choose a size, then move, zoom and rotate it until it sits right. The price updates as you go.</p>
-  <div class="wrap">
-    <div class="pv">
-      <div class="cvw"><canvas id="cv" width="849" height="1200" tabindex="0" aria-label="Poster preview. Drag to move the photo. Arrow keys nudge it."></canvas></div>
-      <p class="hint" id="dims"></p>
-      <p class="hint" id="pq" aria-live="polite"></p>
-      <p class="hint">Drag the photo to move it. Ctrl and scroll to zoom. Arrow keys nudge it.</p>
-    </div>
-    <div class="ctl">
-      <details class="grp" open><summary>Photo</summary>
-        <label class="drop" id="drop">Drop a PNG, JPG or WebP photo here, or click to choose<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></label>
-      </details>
-      <details class="grp" open><summary>Size and paper</summary>
-        <label>Size</label><div class="chips" data-k="size"></div>
-        <label>Orientation</label><div class="chips" data-k="orient"><button data-v="p">Portrait</button><button data-v="l">Landscape</button></div>
-        <label>Finish</label><div class="chips" data-k="fin"></div>
-      </details>
-      <details class="grp" open><summary>Position, zoom and angle</summary>
-        <label>Photo fit</label><div class="chips" data-k="fit"><button data-v="fill">Fill the poster</button><button data-v="fit">Show whole photo</button></div>
-        <label class="sl">Zoom<output id="o-zoom"></output><input type="range" id="s-zoom" min="20" max="300" step="1"></label>
-        <label class="sl">Angle<output id="o-rot"></output><input type="range" id="s-rot" min="-180" max="180" step="0.5"></label>
-        <label class="sl">Move left or right<output id="o-fx"></output><input type="range" id="s-fx" min="-100" max="100" step="0.5"></label>
-        <label class="sl">Move up or down<output id="o-fy"></output><input type="range" id="s-fy" min="-100" max="100" step="0.5"></label>
-        <div class="chips"><button data-act="rl">Rotate left 90°</button><button data-act="rr">Rotate right 90°</button><button data-act="flipX" aria-pressed="false">Flip horizontally</button><button data-act="flipY" aria-pressed="false">Flip vertically</button><button data-act="rpos">Reset position and angle</button></div>
-      </details>
-      <details class="grp" open><summary>Light and colour</summary>
-        <p class="hint" id="fxnote" hidden>This browser cannot preview brightness and colour changes. Try Chrome, Edge or Firefox.</p>
-        <label class="sl">Brightness<output id="o-bri"></output><input type="range" id="s-bri" min="40" max="160" step="1"></label>
-        <label class="sl">Contrast<output id="o-con"></output><input type="range" id="s-con" min="40" max="160" step="1"></label>
-        <label class="sl">Saturation<output id="o-sat"></output><input type="range" id="s-sat" min="0" max="200" step="1"></label>
-        <label>Look</label><div class="chips" data-k="flt"><button data-v="none">Original</button><button data-v="bw">Black and white</button><button data-v="sepia">Sepia</button><button data-v="vivid">Vivid</button><button data-v="faded">Faded</button></div>
-        <div class="chips"><button data-act="rlook">Reset light and colour</button></div>
-      </details>
-      <details class="grp" open><summary>Border and text</summary>
-        <label class="sl">Border width<output id="o-bw"></output><input type="range" id="s-bw" min="0" max="12" step="0.5"></label>
-        <div class="cols"><div><label for="pbg">Paper colour</label><input type="color" id="pbg" value="#f2e8d2"></div><div><label for="ptc">Text colour</label><input type="color" id="ptc" value="#17130f"></div></div>
-        <label for="ptitle">Title</label><input type="text" id="ptitle" maxlength="40" placeholder="Optional">
-        <label for="psub">Subtitle</label><input type="text" id="psub" maxlength="60" placeholder="Optional">
-        <label class="sl">Text size<output id="o-ts"></output><input type="range" id="s-ts" min="50" max="200" step="1"></label>
-        <label>Text position</label><div class="chips" data-k="tp"><button data-v="below">Below photo</button><button data-v="top">On photo, top</button><button data-v="bottom">On photo, bottom</button></div>
-        <label>Text style</label><div class="chips" data-k="font"><button data-v="0">Bold</button><button data-v="1">Serif</button><button data-v="2">Clean</button></div>
-      </details>
-      <div class="bk" id="bk"></div>
-      <div class="qty"><span>Quantity</span><button data-q="-1" aria-label="Fewer">−</button><span id="qv">1</span><button data-q="1" aria-label="More">+</button></div>
-      <button class="btn f" id="sadd">Add to cart</button> <button class="btn" id="sdl">Download preview</button>
-    </div>
-  </div>
-</section>
-</main>
-<footer>Pasteup · Custom wall posters · Free shipping over ₹999 · Try code PASTE10</footer>
+      <section id="studio">
+        <h2 class="disp">Poster studio</h2>
+        <p class="lead">
+          Upload a photo, choose a size, then move, zoom and rotate it until it
+          sits right. The price updates as you go.
+        </p>
+        <div class="wrap">
+          <div class="pv">
+            <div class="cvw">
+              <canvas
+                id="cv"
+                width="849"
+                height="1200"
+                tabindex="0"
+                aria-label="Poster preview. Drag to move the photo. Arrow keys nudge it."
+              ></canvas>
+            </div>
+            <p class="hint" id="dims"></p>
+            <p class="hint" id="pq" aria-live="polite"></p>
+            <p class="hint">
+              Drag the photo to move it. Ctrl and scroll to zoom. Arrow keys
+              nudge it.
+            </p>
+          </div>
+          <div class="ctl">
+            <details class="grp" open>
+              <summary>Photo</summary>
+              <label class="drop" id="drop"
+                >Drop a PNG, JPG or WebP photo here, or click to choose<input
+                  type="file"
+                  id="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+              /></label>
+            </details>
+            <details class="grp" open>
+              <summary>Size and paper</summary>
+              <label>Size</label>
+              <div class="chips" data-k="size"></div>
+              <label>Orientation</label>
+              <div class="chips" data-k="orient">
+                <button data-v="p">Portrait</button
+                ><button data-v="l">Landscape</button>
+              </div>
+              <label>Finish</label>
+              <div class="chips" data-k="fin"></div>
+            </details>
+            <details class="grp" open>
+              <summary>Position, zoom and angle</summary>
+              <label>Photo fit</label>
+              <div class="chips" data-k="fit">
+                <button data-v="fill">Fill the poster</button
+                ><button data-v="fit">Show whole photo</button>
+              </div>
+              <label class="sl"
+                >Zoom<output id="o-zoom"></output
+                ><input type="range" id="s-zoom" min="20" max="300" step="1"
+              /></label>
+              <label class="sl"
+                >Angle<output id="o-rot"></output
+                ><input type="range" id="s-rot" min="-180" max="180" step="0.5"
+              /></label>
+              <label class="sl"
+                >Move left or right<output id="o-fx"></output
+                ><input type="range" id="s-fx" min="-100" max="100" step="0.5"
+              /></label>
+              <label class="sl"
+                >Move up or down<output id="o-fy"></output
+                ><input type="range" id="s-fy" min="-100" max="100" step="0.5"
+              /></label>
+              <div class="chips">
+                <button data-act="rl">Rotate left 90°</button
+                ><button data-act="rr">Rotate right 90°</button
+                ><button data-act="flipX" aria-pressed="false">
+                  Flip horizontally</button
+                ><button data-act="flipY" aria-pressed="false">
+                  Flip vertically</button
+                ><button data-act="rpos">Reset position and angle</button>
+              </div>
+            </details>
+            <details class="grp" open>
+              <summary>Light and colour</summary>
+              <p class="hint" id="fxnote" hidden>
+                This browser cannot preview brightness and colour changes. Try
+                Chrome, Edge or Firefox.
+              </p>
+              <label class="sl"
+                >Brightness<output id="o-bri"></output
+                ><input type="range" id="s-bri" min="40" max="160" step="1"
+              /></label>
+              <label class="sl"
+                >Contrast<output id="o-con"></output
+                ><input type="range" id="s-con" min="40" max="160" step="1"
+              /></label>
+              <label class="sl"
+                >Saturation<output id="o-sat"></output
+                ><input type="range" id="s-sat" min="0" max="200" step="1"
+              /></label>
+              <label>Look</label>
+              <div class="chips" data-k="flt">
+                <button data-v="none">Original</button
+                ><button data-v="bw">Black and white</button
+                ><button data-v="sepia">Sepia</button
+                ><button data-v="vivid">Vivid</button
+                ><button data-v="faded">Faded</button>
+              </div>
+              <div class="chips">
+                <button data-act="rlook">Reset light and colour</button>
+              </div>
+            </details>
+            <details class="grp" open>
+              <summary>Border and text</summary>
+              <label class="sl"
+                >Border width<output id="o-bw"></output
+                ><input type="range" id="s-bw" min="0" max="12" step="0.5"
+              /></label>
+              <div class="cols">
+                <div>
+                  <label for="pbg">Paper colour</label
+                  ><input type="color" id="pbg" value="#f2e8d2" />
+                </div>
+                <div>
+                  <label for="ptc">Text colour</label
+                  ><input type="color" id="ptc" value="#17130f" />
+                </div>
+              </div>
+              <label for="ptitle">Title</label
+              ><input
+                type="text"
+                id="ptitle"
+                maxlength="40"
+                placeholder="Optional"
+              />
+              <label for="psub">Subtitle</label
+              ><input
+                type="text"
+                id="psub"
+                maxlength="60"
+                placeholder="Optional"
+              />
+              <label class="sl"
+                >Text size<output id="o-ts"></output
+                ><input type="range" id="s-ts" min="50" max="200" step="1"
+              /></label>
+              <label>Text position</label>
+              <div class="chips" data-k="tp">
+                <button data-v="below">Below photo</button
+                ><button data-v="top">On photo, top</button
+                ><button data-v="bottom">On photo, bottom</button>
+              </div>
+              <label>Text style</label>
+              <div class="chips" data-k="font">
+                <button data-v="0">Bold</button><button data-v="1">Serif</button
+                ><button data-v="2">Clean</button>
+              </div>
+            </details>
+            <div class="bk" id="bk"></div>
+            <div class="qty">
+              <span>Quantity</span
+              ><button data-q="-1" aria-label="Fewer">−</button
+              ><span id="qv">1</span
+              ><button data-q="1" aria-label="More">+</button>
+            </div>
+            <button class="btn f" id="sadd">Add to cart, so you can save it for later</button>
+            <button class="btn" id="sdl">Download preview, so you can see how it looks</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Pasteup · Custom wall posters · Free shipping over ₹999 · Try code PASTE10
+    </footer>
 
-<dialog id="pd"></dialog>
+    <dialog id="pd"></dialog>
 
-<aside id="cart" aria-label="Cart">
-  <div><button class="x" id="cx">Close</button><h2 class="disp" style="font-size:48px">Cart</h2></div>
-  <div id="items"></div>
-  <div><input id="cpn" placeholder="Coupon code" style="padding:8px;border:2px solid var(--ink);background:transparent"> <button class="btn" id="capp" style="padding:8px 14px">Apply code</button></div>
-  <div class="bk" id="tots"></div>
-  <button class="btn f" id="chk">Checkout</button>
-</aside>
+    <aside id="cart" aria-label="Cart">
+      <div>
+        <button class="x" id="cx">Close</button>
+        <h2 class="disp" style="font-size: 48px">Cart</h2>
+      </div>
+      <div id="items"></div>
+      <div>
+        <input
+          id="cpn"
+          placeholder="Coupon code"
+          style="
+            padding: 8px;
+            border: 2px solid var(--ink);
+            background: transparent;
+          "
+        />
+        <button class="btn" id="capp" style="padding: 8px 14px">
+          Apply code
+        </button>
+      </div>
+      <div class="bk" id="tots"></div>
+      <button class="btn f" id="chk">Checkout</button>
+    </aside>
 
-<dialog id="co"><form id="cof">
-  <button type="button" class="x" id="cox">Close</button>
-  <h2 class="disp" style="font-size:44px">Delivery details</h2>
-  <input required name="name" placeholder="Full name" autocomplete="name">
-  <input required name="phone" placeholder="Phone" autocomplete="tel" inputmode="tel">
-  <input required name="addr" placeholder="Address" autocomplete="street-address">
-  <input required name="pin" placeholder="PIN code" autocomplete="postal-code" inputmode="numeric">
-  <button class="btn f">Save order</button>
-  <p id="com" style="color:var(--mut)"></p>
-</form></dialog>
-<div id="toast" role="status"></div>
+    <dialog id="co">
+      <form id="cof">
+        <button type="button" class="x" id="cox">Close</button>
+        <h2 class="disp" style="font-size: 44px">Delivery details</h2>
+        <input
+          required
+          name="name"
+          placeholder="Full name"
+          autocomplete="name"
+        />
+        <input
+          required
+          name="phone"
+          placeholder="Phone"
+          autocomplete="tel"
+          inputmode="tel"
+        />
+        <input
+          required
+          name="addr"
+          placeholder="Address"
+          autocomplete="street-address"
+        />
+        <input
+          required
+          name="pin"
+          placeholder="PIN code"
+          autocomplete="postal-code"
+          inputmode="numeric"
+        />
+        <button class="btn f">Save order</button>
+        <p id="com" style="color: var(--mut)"></p>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
 
-<script>
-/* =====================================================================
+    <script>
+      /* =====================================================================
    EDIT THIS BLOCK TO FOLLOW A TREND. Nothing below it needs to change.
    1. Change CONFIG.trending to the trends you want to push right now.
       Those products get a "Trending" badge and a "Trending now" filter.
@@ -216,243 +799,1025 @@ section{padding:70px 16px}
       Without "image", the product is drawn in code from its "art" colours.
    4. Prices, sizes, materials, coupons and shipping are all below.
    ===================================================================== */
-const CONFIG={
-  brand:'PASTEUP',
-  tagline:'Custom wall posters · Free shipping over ₹999 · Try code PASTE10',
-  theme:{bg:'#e8e7e3',ink:'#17130f',mut:'#6b655b',red:'#d4452a'},   // site colours
-  trending:['Desert','Night'],      // trend names that are hot right now
-  ringCards:32,                     // how many cards in the 3D hero ring
-  shipping:{freeAbove:999,fee:59},
-  coupons:{PASTE10:.1},             // CODE: discount (0.1 = 10% off)
-  /* base = price of the smallest size. Each size is [label, price multiplier],
+      const CONFIG = {
+        brand: "PASTEUP",
+        tagline:
+          "Custom wall posters · Free shipping over ₹999 · Try code PASTE10",
+        theme: {
+          bg: "#e8e7e3",
+          ink: "#17130f",
+          mut: "#6b655b",
+          red: "#d4452a",
+        }, // site colours
+        trending: ["Desert", "Night"], // trend names that are hot right now
+        ringCards: 32, // how many cards in the 3D hero ring
+        shipping: { freeAbove: 999, fee: 59 },
+        coupons: { PASTE10: 0.1 }, // CODE: discount (0.1 = 10% off)
+        /* base = price of the smallest size. Each size is [label, price multiplier],
      each material/finish is [label, extra price]. */
-  options:{
-    p:{base:399,txt:'Wall poster on 170 gsm paper, ready to frame.',
-       sz:[['A4',1],['A3',1.6],['A2',2.4]],mt:[['Matte',0],['Satin',60]]}
-  },
-  /* Poster studio. sizes: [label, [width cm, height cm], price per poster].
+        options: {
+          p: {
+            base: 399,
+            txt: "Wall poster on 170 gsm paper, ready to frame.",
+            sz: [
+              ["A4", 1],
+              ["A3", 1.6],
+              ["A2", 2.4],
+            ],
+            mt: [
+              ["Matte", 0],
+              ["Satin", 60],
+            ],
+          },
+        },
+        /* Poster studio. sizes: [label, [width cm, height cm], price per poster].
      finishes: [label, extra price per poster].
      bulk: order this many or more, get this discount (0.05 = 5% off). */
-  studio:{
-    sizes:[['A4',[21,29.7],349],['A3',[29.7,42],499],['A2',[42,59.4],799],['A1',[59.4,84.1],1299]],
-    finishes:[['Matte',0],['Satin',60],['Gloss',90]],
-    bulk:{3:.05,5:.1,10:.15}
-  }
-};
-/* kind: 'poster'. trend: any word, it becomes a filter button.
+        studio: {
+          sizes: [
+            ["A4", [21, 29.7], 349],
+            ["A3", [29.7, 42], 499],
+            ["A2", [42, 59.4], 799],
+            ["A1", [59.4, 84.1], 1299],
+          ],
+          finishes: [
+            ["Matte", 0],
+            ["Satin", 60],
+            ["Gloss", 90],
+          ],
+          bulk: { 3: 0.05, 5: 0.1, 10: 0.15 },
+        },
+      };
+      /* kind: 'poster'. trend: any word, it becomes a filter button.
    art motifs: sun, mount, wave, moon, daisy, arch, check, cactus.
    Optional per product: price (replaces base), image, hero:false (keep out of the ring), active:false (hide). */
-const PRODUCTS=[
- {kind:'poster',name:'Dusk Over Dunes',sub:'DESERT SERIES',trend:'Desert',art:{motif:'sun',bg:'#c9552f',main:'#1b1611',accent:'#f2b63b'}},
- {kind:'poster',name:'Last Train Home',sub:'CITY SERIES',trend:'City',art:{motif:'mount',bg:'#23394f',main:'#0f1a24',accent:'#e9a63a'}},
- {kind:'poster',name:'Tidewater',sub:'COAST SERIES',trend:'Coast',art:{motif:'wave',bg:'#2d6a67',main:'#f2e8d2',accent:'#e9a63a'}},
- {kind:'poster',name:'Paper Moon',sub:'NIGHT SERIES',trend:'Night',art:{motif:'moon',bg:'#1d2b44',main:'#f2e8d2',accent:'#e9a63a'}},
- {kind:'poster',name:'Field Notes',sub:'GARDEN SERIES',trend:'Garden',art:{motif:'daisy',bg:'#d9a62e',main:'#17130f',accent:'#c9552f'}},
- {kind:'poster',name:'Arc Light',sub:'HOME SERIES',trend:'Retro',art:{motif:'arch',bg:'#7a4a2b',main:'#2d6a67',accent:'#d4452a'}},
- {kind:'poster',name:'Night Market',sub:'CITY SERIES',trend:'City',art:{motif:'check',bg:'#1b1611',main:'#d4452a',accent:'#2d6a67'}},
- {kind:'poster',name:'Small Cactus',sub:'DESERT SERIES',trend:'Desert',art:{motif:'cactus',bg:'#e3a52b',main:'#2d6a67',accent:'#d4452a'}}
- // Example with your own artwork:
- // ,{kind:'poster',name:'My New Poster',sub:'NEW DROP',trend:'Night',image:'images/my-new-poster.jpg',price:499}
-];
-/* ===================== END OF EDIT BLOCK ===================== */
-const $=s=>document.querySelector(s),INR=n=>'₹'+Math.round(n).toLocaleString('en-IN'),U=s=>'data:image/svg+xml,'+encodeURIComponent(s),C='#f2e8d2',X='xmlns="http://www.w3.org/2000/svg"';
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const PRODUCTS = [
+        {
+          kind: "poster",
+          name: "Dusk Over Dunes",
+          sub: "DESERT SERIES",
+          trend: "Desert",
+          art: {
+            motif: "sun",
+            bg: "#c9552f",
+            main: "#1b1611",
+            accent: "#f2b63b",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Last Train Home",
+          sub: "CITY SERIES",
+          trend: "City",
+          art: {
+            motif: "mount",
+            bg: "#23394f",
+            main: "#0f1a24",
+            accent: "#e9a63a",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Tidewater",
+          sub: "COAST SERIES",
+          trend: "Coast",
+          art: {
+            motif: "wave",
+            bg: "#2d6a67",
+            main: "#f2e8d2",
+            accent: "#e9a63a",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Paper Moon",
+          sub: "NIGHT SERIES",
+          trend: "Night",
+          art: {
+            motif: "moon",
+            bg: "#1d2b44",
+            main: "#f2e8d2",
+            accent: "#e9a63a",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Field Notes",
+          sub: "GARDEN SERIES",
+          trend: "Garden",
+          art: {
+            motif: "daisy",
+            bg: "#d9a62e",
+            main: "#17130f",
+            accent: "#c9552f",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Arc Light",
+          sub: "HOME SERIES",
+          trend: "Retro",
+          art: {
+            motif: "arch",
+            bg: "#7a4a2b",
+            main: "#2d6a67",
+            accent: "#d4452a",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Night Market",
+          sub: "CITY SERIES",
+          trend: "City",
+          art: {
+            motif: "check",
+            bg: "#1b1611",
+            main: "#d4452a",
+            accent: "#2d6a67",
+          },
+        },
+        {
+          kind: "poster",
+          name: "Small Cactus",
+          sub: "DESERT SERIES",
+          trend: "Desert",
+          art: {
+            motif: "cactus",
+            bg: "#e3a52b",
+            main: "#2d6a67",
+            accent: "#d4452a",
+          },
+        },
+        // Example with your own artwork:
+        // ,{kind:'poster',name:'My New Poster',sub:'NEW DROP',trend:'Night',image:'images/my-new-poster.jpg',price:499}
+      ];
+      /* ===================== END OF EDIT BLOCK ===================== */
+      const $ = (s) => document.querySelector(s),
+        INR = (n) => "₹" + Math.round(n).toLocaleString("en-IN"),
+        U = (s) => "data:image/svg+xml," + encodeURIComponent(s),
+        C = "#f2e8d2",
+        X = 'xmlns="http://www.w3.org/2000/svg"';
+      const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-/* ---------- Original artwork, drawn in code ---------- */
-const M={
-sun:(f,a)=>`<circle cx="150" cy="170" r="58" fill="${a}"/>`+[...Array(16)].map((_,i)=>`<path d="M150 170m0-76v-26" stroke="${f}" stroke-width="7" stroke-linecap="round" transform="rotate(${i*22.5} 150 170)"/>`).join(''),
-mount:(f,a)=>`<circle cx="215" cy="108" r="28" fill="${a}"/><path d="M20 290 105 120 190 290z" fill="${f}"/><path d="M110 290 205 165 285 290z" fill="${C}"/>`,
-wave:(f,a)=>[0,1,2,3,4].map(i=>`<path d="M0 ${105+i*36}q37-34 75 0t75 0t75 0t75 0" fill="none" stroke="${i%2?a:f}" stroke-width="13"/>`).join(''),
-moon:(f,a,b)=>`<circle cx="150" cy="175" r="78" fill="${C}"/><circle cx="188" cy="152" r="70" fill="${b}"/>`+[[60,90],[240,110],[75,250],[230,260],[200,70]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${a}"/>`).join(''),
-daisy:(f,a)=>[...Array(8)].map((_,i)=>`<ellipse cx="150" cy="122" rx="20" ry="42" fill="${C}" transform="rotate(${i*45} 150 175)"/>`).join('')+`<circle cx="150" cy="175" r="27" fill="${a}"/>`,
-arch:(f,a,b)=>[0,1,2,3].map(i=>{const r=105-i*24;return `<path d="M${45+i*24} 292V170a${r} ${r} 0 0 1 ${2*r} 0V292z" fill="${[a,C,f,b][i]}"/>`}).join(''),
-check:(f,a)=>[...Array(36)].map((_,i)=>`<rect x="${30+i%6*40}" y="${55+(i/6|0)*40}" width="40" height="40" fill="${(i%6+(i/6|0))%2?a:f}"/>`).join(''),
-cactus:(f,a)=>`<rect x="122" y="100" width="56" height="190" rx="28" fill="${f}"/><path d="M135 225H108a16 16 0 0 1-16-16v-40M165 195h27a16 16 0 0 0 16-16v-42" fill="none" stroke="${f}" stroke-width="24" stroke-linecap="round"/><rect x="105" y="270" width="90" height="34" fill="${a}"/>`};
-const D=PRODUCTS.filter(p=>p.active!==false).map(p=>{const a=p.art||{motif:'sun',bg:'#ccc',main:'#222',accent:'#eee'};return['p',p.name,p.sub||'',a.motif,a.bg,a.main,a.accent,p]});
-function art(p){const[k,n,s,m,bg,f,a]=p,mo=M[m](f,a,bg);
- return U(`<svg ${X} viewBox="0 0 300 400"><rect width="300" height="400" fill="${bg}"/><rect x="12" y="12" width="276" height="376" fill="none" stroke="${C}" stroke-width="2"/>${mo}<text x="26" y="352" font-family="Impact,Arial Narrow,sans-serif" font-size="30" fill="${C}">${n.toUpperCase()}</text><text x="27" y="373" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="${C}">${s}</text></svg>`);}
-const AU=D.map(p=>p[7].image||art(p));
+      /* ---------- Original artwork, drawn in code ---------- */
+      const M = {
+        sun: (f, a) =>
+          `<circle cx="150" cy="170" r="58" fill="${a}"/>` +
+          [...Array(16)]
+            .map(
+              (_, i) =>
+                `<path d="M150 170m0-76v-26" stroke="${f}" stroke-width="7" stroke-linecap="round" transform="rotate(${i * 22.5} 150 170)"/>`,
+            )
+            .join(""),
+        mount: (f, a) =>
+          `<circle cx="215" cy="108" r="28" fill="${a}"/><path d="M20 290 105 120 190 290z" fill="${f}"/><path d="M110 290 205 165 285 290z" fill="${C}"/>`,
+        wave: (f, a) =>
+          [0, 1, 2, 3, 4]
+            .map(
+              (i) =>
+                `<path d="M0 ${105 + i * 36}q37-34 75 0t75 0t75 0t75 0" fill="none" stroke="${i % 2 ? a : f}" stroke-width="13"/>`,
+            )
+            .join(""),
+        moon: (f, a, b) =>
+          `<circle cx="150" cy="175" r="78" fill="${C}"/><circle cx="188" cy="152" r="70" fill="${b}"/>` +
+          [
+            [60, 90],
+            [240, 110],
+            [75, 250],
+            [230, 260],
+            [200, 70],
+          ]
+            .map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${a}"/>`)
+            .join(""),
+        daisy: (f, a) =>
+          [...Array(8)]
+            .map(
+              (_, i) =>
+                `<ellipse cx="150" cy="122" rx="20" ry="42" fill="${C}" transform="rotate(${i * 45} 150 175)"/>`,
+            )
+            .join("") + `<circle cx="150" cy="175" r="27" fill="${a}"/>`,
+        arch: (f, a, b) =>
+          [0, 1, 2, 3]
+            .map((i) => {
+              const r = 105 - i * 24;
+              return `<path d="M${45 + i * 24} 292V170a${r} ${r} 0 0 1 ${2 * r} 0V292z" fill="${[a, C, f, b][i]}"/>`;
+            })
+            .join(""),
+        check: (f, a) =>
+          [...Array(36)]
+            .map(
+              (_, i) =>
+                `<rect x="${30 + (i % 6) * 40}" y="${55 + ((i / 6) | 0) * 40}" width="40" height="40" fill="${((i % 6) + ((i / 6) | 0)) % 2 ? a : f}"/>`,
+            )
+            .join(""),
+        cactus: (f, a) =>
+          `<rect x="122" y="100" width="56" height="190" rx="28" fill="${f}"/><path d="M135 225H108a16 16 0 0 1-16-16v-40M165 195h27a16 16 0 0 0 16-16v-42" fill="none" stroke="${f}" stroke-width="24" stroke-linecap="round"/><rect x="105" y="270" width="90" height="34" fill="${a}"/>`,
+      };
+      const D = PRODUCTS.filter((p) => p.active !== false).map((p) => {
+        const a = p.art || {
+          motif: "sun",
+          bg: "#ccc",
+          main: "#222",
+          accent: "#eee",
+        };
+        return ["p", p.name, p.sub || "", a.motif, a.bg, a.main, a.accent, p];
+      });
+      function art(p) {
+        const [k, n, s, m, bg, f, a] = p,
+          mo = M[m](f, a, bg);
+        return U(
+          `<svg ${X} viewBox="0 0 300 400"><rect width="300" height="400" fill="${bg}"/><rect x="12" y="12" width="276" height="376" fill="none" stroke="${C}" stroke-width="2"/>${mo}<text x="26" y="352" font-family="Impact,Arial Narrow,sans-serif" font-size="30" fill="${C}">${n.toUpperCase()}</text><text x="27" y="373" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="${C}">${s}</text></svg>`,
+        );
+      }
+      const AU = D.map((p) => p[7].image || art(p));
 
-/* ---------- Pricing options (from CONFIG) ---------- */
-const OPT=CONFIG.options;
-const price=(p,z,m)=>{const o=OPT[p[0]];return(p[7].price||o.base)*o.sz[z][1]+o.mt[m][1]};
-Object.entries(CONFIG.theme).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));
-document.title=CONFIG.brand+' – custom wall posters';
-document.querySelector('.brand').textContent=CONFIG.brand;document.querySelector('.word').textContent=CONFIG.brand;document.querySelector('footer').textContent=CONFIG.tagline;
+      /* ---------- Pricing options (from CONFIG) ---------- */
+      const OPT = CONFIG.options;
+      const price = (p, z, m) => {
+        const o = OPT[p[0]];
+        return (p[7].price || o.base) * o.sz[z][1] + o.mt[m][1];
+      };
+      Object.entries(CONFIG.theme).forEach(([k, v]) =>
+        document.documentElement.style.setProperty("--" + k, v),
+      );
+      document.title = CONFIG.brand + " – custom wall posters";
+      document.querySelector(".brand").textContent = CONFIG.brand;
+      document.querySelector(".word").textContent = CONFIG.brand;
+      document.querySelector("footer").textContent = CONFIG.tagline;
 
-/* ---------- 3D ring hero ---------- */
-const N=CONFIG.ringCards,ST=360/N,ring=$('#ring');
-const ORDER=[];D.forEach((p,i)=>{if(p[7].hero!==false)ORDER.push(i)});
-const idx=k=>ORDER[k%ORDER.length];
-ring.innerHTML=[...Array(N)].map((_,k)=>`<div class="card" style="transform:rotateY(${k*ST}deg) translateZ(calc(var(--w)*2.6))"><i style="background-image:url('${AU[idx(k)]}')"></i><i class="b" style="background-image:url('${AU[idx(k)]}')"></i></div>`).join('');
-const cardEls=[...ring.children];
-let W=0,rot=0,tgt=0,mx=0,my=0,tmx=0,tmy=0,drag=0,moved=0,last=Date.now(),sel=-1,sx=0,t0=0;
-function size(){W=innerWidth<760?innerWidth*.5:Math.min(310,innerWidth*.22);ring.style.setProperty('--w',W+'px')}
-size();addEventListener('resize',size);
-function frame(){
- rot+=(tgt-rot)*.09;mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;
- ring.style.transform=`translateZ(${-W*2.6}px) rotateX(${-20-my*5}deg) rotateY(${rot+mx*8}deg)`;
- cardEls.forEach((c,k)=>{const a=((k*ST+rot)%360+540)%360-180;c.style.setProperty('--sh',Math.min(.62,Math.abs(a)/180*.85).toFixed(2))});
- const s=((Math.round(-tgt/ST)%N)+N)%N;if(s!=sel){sel=s;const p=D[idx(s)];$('#cn').textContent=p[1];$('#cs').textContent=`Wall poster · from ${INR(price(p,0,0))}`}
- requestAnimationFrame(frame)}
-frame();
-const go=k=>{tgt+=((-k*ST-tgt)%360+540)%360-180;last=Date.now()};
-$('#stage').addEventListener('pointerdown',e=>{drag=1;moved=0;sx=e.clientX;t0=tgt;last=Date.now()});
-addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-sx;if(Math.abs(dx)>6)moved=1;tgt=t0+dx*.22}else{tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5}});
-addEventListener('pointerup',()=>{if(drag){drag=0;if(moved)tgt=Math.round(tgt/ST)*ST}});
-ring.addEventListener('click',e=>{if(moved)return;const k=cardEls.indexOf(e.target.closest('.card'));if(k<0)return;k==sel?openP(idx(k)):go(k)});
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||scrollY>innerHeight*.6)return;if(e.key=='ArrowRight'){tgt-=ST;last=Date.now()}if(e.key=='ArrowLeft'){tgt+=ST;last=Date.now()}});
-if(!RM)setInterval(()=>{if(!drag&&Date.now()-last>2800)tgt-=ST},3200);
-$('#cv1').onclick=()=>openP(idx(sel));
-$('#cv2').onclick=()=>quick(idx(sel));
+      /* ---------- 3D ring hero ---------- */
+      const N = CONFIG.ringCards,
+        ST = 360 / N,
+        ring = $("#ring");
+      const ORDER = [];
+      D.forEach((p, i) => {
+        if (p[7].hero !== false) ORDER.push(i);
+      });
+      const idx = (k) => ORDER[k % ORDER.length];
+      ring.innerHTML = [...Array(N)]
+        .map(
+          (_, k) =>
+            `<div class="card" style="transform:rotateY(${k * ST}deg) translateZ(calc(var(--w)*2.6))"><i style="background-image:url('${AU[idx(k)]}')"></i><i class="b" style="background-image:url('${AU[idx(k)]}')"></i></div>`,
+        )
+        .join("");
+      const cardEls = [...ring.children];
+      let W = 0,
+        rot = 0,
+        tgt = 0,
+        mx = 0,
+        my = 0,
+        tmx = 0,
+        tmy = 0,
+        drag = 0,
+        moved = 0,
+        last = Date.now(),
+        sel = -1,
+        sx = 0,
+        t0 = 0;
+      function size() {
+        W =
+          innerWidth < 760
+            ? innerWidth * 0.5
+            : Math.min(310, innerWidth * 0.22);
+        ring.style.setProperty("--w", W + "px");
+      }
+      size();
+      addEventListener("resize", size);
+      function frame() {
+        rot += (tgt - rot) * 0.09;
+        mx += (tmx - mx) * 0.06;
+        my += (tmy - my) * 0.06;
+        ring.style.transform = `translateZ(${-W * 2.6}px) rotateX(${-20 - my * 5}deg) rotateY(${rot + mx * 8}deg)`;
+        cardEls.forEach((c, k) => {
+          const a = ((((k * ST + rot) % 360) + 540) % 360) - 180;
+          c.style.setProperty(
+            "--sh",
+            Math.min(0.62, (Math.abs(a) / 180) * 0.85).toFixed(2),
+          );
+        });
+        const s = ((Math.round(-tgt / ST) % N) + N) % N;
+        if (s != sel) {
+          sel = s;
+          const p = D[idx(s)];
+          $("#cn").textContent = p[1];
+          $("#cs").textContent = `Wall poster · from ${INR(price(p, 0, 0))}`;
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+      const go = (k) => {
+        tgt += ((((-k * ST - tgt) % 360) + 540) % 360) - 180;
+        last = Date.now();
+      };
+      $("#stage").addEventListener("pointerdown", (e) => {
+        drag = 1;
+        moved = 0;
+        sx = e.clientX;
+        t0 = tgt;
+        last = Date.now();
+      });
+      addEventListener("pointermove", (e) => {
+        if (drag) {
+          const dx = e.clientX - sx;
+          if (Math.abs(dx) > 6) moved = 1;
+          tgt = t0 + dx * 0.22;
+        } else {
+          tmx = e.clientX / innerWidth - 0.5;
+          tmy = e.clientY / innerHeight - 0.5;
+        }
+      });
+      addEventListener("pointerup", () => {
+        if (drag) {
+          drag = 0;
+          if (moved) tgt = Math.round(tgt / ST) * ST;
+        }
+      });
+      ring.addEventListener("click", (e) => {
+        if (moved) return;
+        const k = cardEls.indexOf(e.target.closest(".card"));
+        if (k < 0) return;
+        k == sel ? openP(idx(k)) : go(k);
+      });
+      addEventListener("keydown", (e) => {
+        if (
+          document.querySelector("dialog[open]") ||
+          scrollY > innerHeight * 0.6
+        )
+          return;
+        if (e.key == "ArrowRight") {
+          tgt -= ST;
+          last = Date.now();
+        }
+        if (e.key == "ArrowLeft") {
+          tgt += ST;
+          last = Date.now();
+        }
+      });
+      if (!RM)
+        setInterval(() => {
+          if (!drag && Date.now() - last > 2800) tgt -= ST;
+        }, 3200);
+      $("#cv1").onclick = () => openP(idx(sel));
+      $("#cv2").onclick = () => quick(idx(sel));
 
-/* ---------- Shop grid ---------- */
-let flt='all';
-const hot=p=>CONFIG.trending.includes(p[7].trend),match=p=>flt=='all'||(flt=='hot'&&hot(p))||flt=='t:'+p[7].trend;
-const trends=[...new Set(D.map(p=>p[7].trend).filter(Boolean))];
-$('#flt').innerHTML=[['all','All'],...(CONFIG.trending.length?[['hot','Trending now']]:[]),...trends.map(t=>['t:'+t,t])].map((o,i)=>`<button data-f="${o[0]}" class="${i?'':'on'}">${o[1]}</button>`).join('');
-function grid(){$('#grid').innerHTML=D.map((p,i)=>({p,i})).filter(o=>match(o.p)).map(o=>`<button class="t" data-i="${o.i}">${hot(o.p)?'<em class="hot">Trending</em>':''}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p,0,0))}</span></button>`).join('')}
-grid();
-$('#flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.f;[...$('#flt').children].forEach(x=>x.classList.toggle('on',x==b));grid()};
-$('#grid').onclick=e=>{const t=e.target.closest('.t');if(t)openP(+t.dataset.i)};
+      /* ---------- Shop grid ---------- */
+      let flt = "all";
+      const hot = (p) => CONFIG.trending.includes(p[7].trend),
+        match = (p) =>
+          flt == "all" || (flt == "hot" && hot(p)) || flt == "t:" + p[7].trend;
+      const trends = [...new Set(D.map((p) => p[7].trend).filter(Boolean))];
+      $("#flt").innerHTML = [
+        ["all", "All"],
+        ...(CONFIG.trending.length ? [["hot", "Trending now"]] : []),
+        ...trends.map((t) => ["t:" + t, t]),
+      ]
+        .map(
+          (o, i) =>
+            `<button data-f="${o[0]}" class="${i ? "" : "on"}">${o[1]}</button>`,
+        )
+        .join("");
+      function grid() {
+        $("#grid").innerHTML = D.map((p, i) => ({ p, i }))
+          .filter((o) => match(o.p))
+          .map(
+            (o) =>
+              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p, 0, 0))}</span></button>`,
+          )
+          .join("");
+      }
+      grid();
+      $("#flt").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        flt = b.dataset.f;
+        [...$("#flt").children].forEach((x) =>
+          x.classList.toggle("on", x == b),
+        );
+        grid();
+      };
+      $("#grid").onclick = (e) => {
+        const t = e.target.closest(".t");
+        if (t) openP(+t.dataset.i);
+      };
 
-/* ---------- Product dialog ---------- */
-let cur;const pd=$('#pd');
-const chips=(arr,k,on)=>`<div class="chips">${arr.map((a,i)=>`<button data-${k}="${i}" class="${i==on?'on':''}">${a[0]}</button>`).join('')}</div>`;
-function openP(i){cur={i,z:0,m:0,q:1};drawP();pd.showModal()}
-function drawP(){const p=D[cur.i],o=OPT[p[0]];
- pd.innerHTML=`<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}"><div><button class="x" data-x>Close</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz,'z',cur.z)}<b>Finish</b>${chips(o.mt,'m',cur.m)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p,cur.z,cur.m)*cur.q)}</button></div></div>`}
-pd.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('x' in d)return pd.close();
- if(d.z)cur.z=+d.z;if(d.m)cur.m=+d.m;
- if(d.q)cur.q=Math.max(1,Math.min(20,cur.q+ +d.q));
- if('add' in d){quick(cur.i,cur.z,cur.m,cur.q);return pd.close()}
- if(b.hasAttribute('data-z')||b.hasAttribute('data-m')||d.q)drawP()};
-pd.addEventListener('click',e=>{if(e.target==pd)pd.close()});
-function quick(i,z=0,m=0,q=1){const p=D[i],o=OPT[p[0]];addItem({id:p[1]+z+m,name:p[1],o:`${o.sz[z][0]} · ${o.mt[m][0]}`,price:price(p,z,m),qty:q,img:AU[i]})}
+      /* ---------- Product dialog ---------- */
+      let cur;
+      const pd = $("#pd");
+      const chips = (arr, k, on) =>
+        `<div class="chips">${arr.map((a, i) => `<button data-${k}="${i}" class="${i == on ? "on" : ""}">${a[0]}</button>`).join("")}</div>`;
+      function openP(i) {
+        cur = { i, z: 0, m: 0, q: 1 };
+        drawP();
+        pd.showModal();
+      }
+      function drawP() {
+        const p = D[cur.i],
+          o = OPT[p[0]];
+        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}"><div><button class="x" data-x>Close</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<b>Finish</b>${chips(o.mt, "m", cur.m)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z, cur.m) * cur.q)}</button></div></div>`;
+      }
+      pd.onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const d = b.dataset;
+        if ("x" in d) return pd.close();
+        if (d.z) cur.z = +d.z;
+        if (d.m) cur.m = +d.m;
+        if (d.q) cur.q = Math.max(1, Math.min(20, cur.q + +d.q));
+        if ("add" in d) {
+          quick(cur.i, cur.z, cur.m, cur.q);
+          return pd.close();
+        }
+        if (b.hasAttribute("data-z") || b.hasAttribute("data-m") || d.q)
+          drawP();
+      };
+      pd.addEventListener("click", (e) => {
+        if (e.target == pd) pd.close();
+      });
+      function quick(i, z = 0, m = 0, q = 1) {
+        const p = D[i],
+          o = OPT[p[0]];
+        addItem({
+          id: p[1] + z + m,
+          name: p[1],
+          o: `${o.sz[z][0]} · ${o.mt[m][0]}`,
+          price: price(p, z, m),
+          qty: q,
+          img: AU[i],
+        });
+      }
 
-/* ---------- Cart ---------- */
-let cart=[],coupon=0;try{cart=JSON.parse(localStorage.getItem('pasteup-cart')||'[]')}catch(e){}
-const save=()=>{try{localStorage.setItem('pasteup-cart',JSON.stringify(cart))}catch(e){}};
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
-function addItem(it){const f=cart.find(c=>c.id==it.id);f?f.qty+=it.qty:cart.push(it);save();rc();toast('Added to cart')}
-function totals(){const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),dis=sub*coupon,ship=sub&&sub-dis<CONFIG.shipping.freeAbove?CONFIG.shipping.fee:0;return{sub,dis,ship,tot:sub-dis+ship}}
-function rc(){$('#cc').textContent=cart.reduce((a,c)=>a+c.qty,0);const t=totals();
- $('#items').innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><img src="${c.img}" alt=""><div><b>${c.name}</b><small>${c.o}</small><div class="q"><button data-d="-1" data-i="${i}" aria-label="Fewer">−</button>${c.qty}<button data-d="1" data-i="${i}" aria-label="More">+</button><button data-r="${i}" style="width:auto;border:0;text-decoration:underline">Remove</button></div></div><span>${INR(c.price*c.qty)}</span></div>`).join(''):'<p>Your cart is empty. Pick a poster in the shop or design your own in the studio.</p>';
- $('#tots').innerHTML=`<div><span>Subtotal</span><span>${INR(t.sub)}</span></div>${t.dis?`<div><span>Coupon</span><span>−${INR(t.dis)}</span></div>`:''}<div><span>Shipping</span><span>${t.ship?INR(t.ship):'Free'}</span></div><div class="tot"><span>Total</span><span>${INR(t.tot)}</span></div>`;
- $('#chk').disabled=!cart.length}
-$('#items').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
- if(b.dataset.d){cart[i].qty+=+b.dataset.d;if(cart[i].qty<1)cart.splice(i,1)}
- if(b.dataset.r!==undefined)cart.splice(+b.dataset.r,1);save();rc()};
-$('#cb').onclick=()=>$('#cart').classList.add('open');
-$('#cx').onclick=()=>$('#cart').classList.remove('open');
-$('#capp').onclick=()=>{const c=CONFIG.coupons[$('#cpn').value.trim().toUpperCase()];if(c){coupon=c;toast(Math.round(c*100)+'% off applied')}else{coupon=0;toast('That code is not valid')}rc()};
-$('#chk').onclick=()=>{$('#com').textContent='';$('#co').showModal()};
-$('#cox').onclick=()=>$('#co').close();
-$('#cof').onsubmit=e=>{e.preventDefault();
- /* NEXT STEP: send this to your server, create a Razorpay order there, verify the
+      /* ---------- Cart ---------- */
+      let cart = [],
+        coupon = 0;
+      try {
+        cart = JSON.parse(localStorage.getItem("pasteup-cart") || "[]");
+      } catch (e) {}
+      const save = () => {
+        try {
+          localStorage.setItem("pasteup-cart", JSON.stringify(cart));
+        } catch (e) {}
+      };
+      function toast(t) {
+        const e = $("#toast");
+        e.textContent = t;
+        e.classList.add("on");
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => e.classList.remove("on"), 1800);
+      }
+      function addItem(it) {
+        const f = cart.find((c) => c.id == it.id);
+        f ? (f.qty += it.qty) : cart.push(it);
+        save();
+        rc();
+        toast("Added to cart");
+      }
+      function totals() {
+        const sub = cart.reduce((a, c) => a + c.price * c.qty, 0),
+          dis = sub * coupon,
+          ship =
+            sub && sub - dis < CONFIG.shipping.freeAbove
+              ? CONFIG.shipping.fee
+              : 0;
+        return { sub, dis, ship, tot: sub - dis + ship };
+      }
+      function rc() {
+        $("#cc").textContent = cart.reduce((a, c) => a + c.qty, 0);
+        const t = totals();
+        $("#items").innerHTML = cart.length
+          ? cart
+              .map(
+                (c, i) =>
+                  `<div class="row"><img src="${c.img}" alt=""><div><b>${c.name}</b><small>${c.o}</small><div class="q"><button data-d="-1" data-i="${i}" aria-label="Fewer">−</button>${c.qty}<button data-d="1" data-i="${i}" aria-label="More">+</button><button data-r="${i}" style="width:auto;border:0;text-decoration:underline">Remove</button></div></div><span>${INR(c.price * c.qty)}</span></div>`,
+              )
+              .join("")
+          : "<p>Your cart is empty. Pick a poster in the shop or design your own in the studio.</p>";
+        $("#tots").innerHTML =
+          `<div><span>Subtotal</span><span>${INR(t.sub)}</span></div>${t.dis ? `<div><span>Coupon</span><span>−${INR(t.dis)}</span></div>` : ""}<div><span>Shipping</span><span>${t.ship ? INR(t.ship) : "Free"}</span></div><div class="tot"><span>Total</span><span>${INR(t.tot)}</span></div>`;
+        $("#chk").disabled = !cart.length;
+      }
+      $("#items").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const i = +b.dataset.i;
+        if (b.dataset.d) {
+          cart[i].qty += +b.dataset.d;
+          if (cart[i].qty < 1) cart.splice(i, 1);
+        }
+        if (b.dataset.r !== undefined) cart.splice(+b.dataset.r, 1);
+        save();
+        rc();
+      };
+      $("#cb").onclick = () => $("#cart").classList.add("open");
+      $("#cx").onclick = () => $("#cart").classList.remove("open");
+      $("#capp").onclick = () => {
+        const c = CONFIG.coupons[$("#cpn").value.trim().toUpperCase()];
+        if (c) {
+          coupon = c;
+          toast(Math.round(c * 100) + "% off applied");
+        } else {
+          coupon = 0;
+          toast("That code is not valid");
+        }
+        rc();
+      };
+      $("#chk").onclick = () => {
+        $("#com").textContent = "";
+        $("#co").showModal();
+      };
+      $("#cox").onclick = () => $("#co").close();
+      $("#cof").onsubmit = (e) => {
+        e.preventDefault();
+        /* NEXT STEP: send this to your server, create a Razorpay order there, verify the
     payment signature server-side, then mark the order paid. This page never marks anything as paid. */
- const o=JSON.parse(localStorage.getItem('pasteup-orders')||'[]');
- o.push({at:Date.now(),status:'awaiting_payment',to:Object.fromEntries(new FormData(e.target)),items:cart,total:totals().tot});
- try{localStorage.setItem('pasteup-orders',JSON.stringify(o))}catch(x){}
- $('#com').textContent='Order saved in this browser as awaiting payment. Online payment is not connected yet.'};
-rc();
+        const o = JSON.parse(localStorage.getItem("pasteup-orders") || "[]");
+        o.push({
+          at: Date.now(),
+          status: "awaiting_payment",
+          to: Object.fromEntries(new FormData(e.target)),
+          items: cart,
+          total: totals().tot,
+        });
+        try {
+          localStorage.setItem("pasteup-orders", JSON.stringify(o));
+        } catch (x) {}
+        $("#com").textContent =
+          "Order saved in this browser as awaiting payment. Online payment is not connected yet.";
+      };
+      rc();
 
-/* ---------- Poster studio ---------- */
-const SC=CONFIG.studio,SZ=SC.sizes,FN=SC.finishes,BK=Object.entries(SC.bulk).map(([q,d])=>[+q,d]).sort((a,b)=>a[0]-b[0]);
-const FONTS=[{t:'900 $px Impact,"Arial Narrow",sans-serif',s:'600 $px Archivo,Arial,sans-serif',up:1},{t:'700 $px Georgia,serif',s:'italic 400 $px Georgia,serif',up:0},{t:'700 $px Archivo,Arial,sans-serif',s:'400 $px Archivo,Arial,sans-serif',up:0}];
-const FL={none:'',bw:'grayscale(1)',sepia:'sepia(.85)',vivid:'saturate(1.45) contrast(1.1)',faded:'contrast(.85) brightness(1.1) saturate(.75)'};
-const DEF={zoom:100,rot:0,fx:0,fy:0,flipX:false,flipY:false,bri:100,con:100,sat:100,flt:'none'};
-const P={size:Math.min(1,SZ.length-1),orient:'p',fin:0,qty:1,fit:'fill',bw:0,bg:'#f2e8d2',title:'',sub:'',tc:'#17130f',ts:100,tp:'below',font:0,...DEF};
-const SL=['zoom','rot','fx','fy','bri','con','sat','bw','ts'],UN={zoom:'%',rot:'°',fx:'%',fy:'%',bri:'%',con:'%',sat:'%',bw:'%',ts:'%'};
-const cv=$('#cv'),g=cv.getContext('2d'),FOK='filter' in g,stu=$('#studio');
-let img=null,up=1,vec=false,dg=null;
-const cl=(v,a=-100,b=100)=>Math.max(a,Math.min(b,v)),wrap=r=>((r+180)%360+360)%360-180;
+      /* ---------- Poster studio ---------- */
+      const SC = CONFIG.studio,
+        SZ = SC.sizes,
+        FN = SC.finishes,
+        BK = Object.entries(SC.bulk)
+          .map(([q, d]) => [+q, d])
+          .sort((a, b) => a[0] - b[0]);
+      const FONTS = [
+        {
+          t: '900 $px Impact,"Arial Narrow",sans-serif',
+          s: "600 $px Archivo,Arial,sans-serif",
+          up: 1,
+        },
+        {
+          t: "700 $px Georgia,serif",
+          s: "italic 400 $px Georgia,serif",
+          up: 0,
+        },
+        {
+          t: "700 $px Archivo,Arial,sans-serif",
+          s: "400 $px Archivo,Arial,sans-serif",
+          up: 0,
+        },
+      ];
+      const FL = {
+        none: "",
+        bw: "grayscale(1)",
+        sepia: "sepia(.85)",
+        vivid: "saturate(1.45) contrast(1.1)",
+        faded: "contrast(.85) brightness(1.1) saturate(.75)",
+      };
+      const DEF = {
+        zoom: 100,
+        rot: 0,
+        fx: 0,
+        fy: 0,
+        flipX: false,
+        flipY: false,
+        bri: 100,
+        con: 100,
+        sat: 100,
+        flt: "none",
+      };
+      const P = {
+        size: Math.min(1, SZ.length - 1),
+        orient: "p",
+        fin: 0,
+        qty: 1,
+        fit: "fill",
+        bw: 0,
+        bg: "#f2e8d2",
+        title: "",
+        sub: "",
+        tc: "#17130f",
+        ts: 100,
+        tp: "below",
+        font: 0,
+        ...DEF,
+      };
+      const SL = ["zoom", "rot", "fx", "fy", "bri", "con", "sat", "bw", "ts"],
+        UN = {
+          zoom: "%",
+          rot: "°",
+          fx: "%",
+          fy: "%",
+          bri: "%",
+          con: "%",
+          sat: "%",
+          bw: "%",
+          ts: "%",
+        };
+      const cv = $("#cv"),
+        g = cv.getContext("2d"),
+        FOK = "filter" in g,
+        stu = $("#studio");
+      let img = null,
+        up = 1,
+        vec = false,
+        dg = null;
+      const cl = (v, a = -100, b = 100) => Math.max(a, Math.min(b, v)),
+        wrap = (r) => ((((r + 180) % 360) + 360) % 360) - 180;
 
-function pcanvas(){const z=SZ[P.size][1],r=z[0]/z[1],L=1200;
- if(P.orient=='p'){cv.height=L;cv.width=Math.round(L*r)}else{cv.width=L;cv.height=Math.round(L*r)}
- const d=P.orient=='p'?z:[z[1],z[0]];$('#dims').textContent=`${SZ[P.size][0]} · ${d[0]} × ${d[1]} cm`}
-function lay(){const W=cv.width,H=cv.height,m=P.bw/100*Math.min(W,H),base=Math.min(W,H)*.075*P.ts/100,t1=P.title?base:0,t2=P.sub?base*.42:0,
-  bh=t1+t2*1.35+(P.title&&P.sub?base*.18:0),band=(P.title||P.sub)&&P.tp=='below'?bh+base*.9:0;
- return{W,H,m,base,t1,t2,bh,band,box:{x:m,y:m,w:W-2*m,h:Math.max(40,H-2*m-band)}}}
-/* Fill covers the frame at any angle, Fit keeps the whole photo inside it. */
-function baseK(bw,bh,iw,ih){const a=P.rot*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
- return P.fit=='fill'?Math.max((bw*c+bh*s)/iw,(bw*s+bh*c)/ih):Math.min(bw/(iw*c+ih*s),bh/(iw*s+ih*c))}
-const fstr=()=>`brightness(${P.bri}%) contrast(${P.con}%) saturate(${P.sat}%) ${FL[P.flt]}`;
-function pdraw(){const L=lay(),b=L.box;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L.W,L.H);g.fillStyle=P.bg;g.fillRect(0,0,L.W,L.H);
- if(img){const iw=img.width,ih=img.height,k=baseK(b.w,b.h,iw,ih)*P.zoom/100;
-  g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip();
-  g.translate(b.x+b.w/2+P.fx/100*b.w,b.y+b.h/2+P.fy/100*b.h);g.rotate(P.rot*Math.PI/180);g.scale(P.flipX?-k:k,P.flipY?-k:k);
-  if(FOK)g.filter=fstr();g.imageSmoothingQuality='high';g.drawImage(img,-iw/2,-ih/2);g.restore();
-  pquality(k)}
- ptext(L)}
-function pquality(k){const e=$('#pq');if(vec){e.textContent='';return}
- const pw=SZ[P.size][1][P.orient=='p'?0:1],dpi=Math.round(cv.width/(pw/2.54)*up/k);
- e.textContent=dpi>=200?`Print quality: sharp (about ${dpi} dpi).`:dpi>=120?`Print quality: good for a wall (about ${dpi} dpi).`:`Print quality: low (about ${dpi} dpi). It may print soft. Try a smaller size, less zoom or a bigger photo.`}
-function ptext(L){if(!P.title&&!P.sub)return;const{W,m,base,t1,t2,bh,band,box:b}=L,F=FONTS[P.font],halo=P.tp!='below',max=W-2*m-base*1.2;
- let y=P.tp=='below'?b.y+b.h+(band-bh)/2:P.tp=='top'?b.y+base*.6:b.y+b.h-bh-base*.6;
- g.textAlign='center';g.lineJoin='round';g.fillStyle=P.tc;g.strokeStyle=P.bg;
- const put=(str,sz,f,yy)=>{g.font=f.replace('$',sz.toFixed(1));const w=g.measureText(str).width;if(w>max){sz*=max/w;g.font=f.replace('$',sz.toFixed(1))}
-  if(halo){g.lineWidth=sz*.2;g.strokeText(str,W/2,yy)}g.fillText(str,W/2,yy)};
- if(P.title){put(F.up?P.title.toUpperCase():P.title,t1,F.t,y+t1*.8);y+=t1+base*.18}
- if(P.sub)put(P.sub,t2,F.s,y+t2*.95)}
+      function pcanvas() {
+        const z = SZ[P.size][1],
+          r = z[0] / z[1],
+          L = 1200;
+        if (P.orient == "p") {
+          cv.height = L;
+          cv.width = Math.round(L * r);
+        } else {
+          cv.width = L;
+          cv.height = Math.round(L * r);
+        }
+        const d = P.orient == "p" ? z : [z[1], z[0]];
+        $("#dims").textContent = `${SZ[P.size][0]} · ${d[0]} × ${d[1]} cm`;
+      }
+      function lay() {
+        const W = cv.width,
+          H = cv.height,
+          m = (P.bw / 100) * Math.min(W, H),
+          base = (Math.min(W, H) * 0.075 * P.ts) / 100,
+          t1 = P.title ? base : 0,
+          t2 = P.sub ? base * 0.42 : 0,
+          bh = t1 + t2 * 1.35 + (P.title && P.sub ? base * 0.18 : 0),
+          band = (P.title || P.sub) && P.tp == "below" ? bh + base * 0.9 : 0;
+        return {
+          W,
+          H,
+          m,
+          base,
+          t1,
+          t2,
+          bh,
+          band,
+          box: { x: m, y: m, w: W - 2 * m, h: Math.max(40, H - 2 * m - band) },
+        };
+      }
+      /* Fill covers the frame at any angle, Fit keeps the whole photo inside it. */
+      function baseK(bw, bh, iw, ih) {
+        const a = (P.rot * Math.PI) / 180,
+          c = Math.abs(Math.cos(a)),
+          s = Math.abs(Math.sin(a));
+        return P.fit == "fill"
+          ? Math.max((bw * c + bh * s) / iw, (bw * s + bh * c) / ih)
+          : Math.min(bw / (iw * c + ih * s), bh / (iw * s + ih * c));
+      }
+      const fstr = () =>
+        `brightness(${P.bri}%) contrast(${P.con}%) saturate(${P.sat}%) ${FL[P.flt]}`;
+      function pdraw() {
+        const L = lay(),
+          b = L.box;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, L.W, L.H);
+        g.fillStyle = P.bg;
+        g.fillRect(0, 0, L.W, L.H);
+        if (img) {
+          const iw = img.width,
+            ih = img.height,
+            k = (baseK(b.w, b.h, iw, ih) * P.zoom) / 100;
+          g.save();
+          g.beginPath();
+          g.rect(b.x, b.y, b.w, b.h);
+          g.clip();
+          g.translate(
+            b.x + b.w / 2 + (P.fx / 100) * b.w,
+            b.y + b.h / 2 + (P.fy / 100) * b.h,
+          );
+          g.rotate((P.rot * Math.PI) / 180);
+          g.scale(P.flipX ? -k : k, P.flipY ? -k : k);
+          if (FOK) g.filter = fstr();
+          g.imageSmoothingQuality = "high";
+          g.drawImage(img, -iw / 2, -ih / 2);
+          g.restore();
+          pquality(k);
+        }
+        ptext(L);
+      }
+      function pquality(k) {
+        const e = $("#pq");
+        if (vec) {
+          e.textContent = "";
+          return;
+        }
+        const pw = SZ[P.size][1][P.orient == "p" ? 0 : 1],
+          dpi = Math.round(((cv.width / (pw / 2.54)) * up) / k);
+        e.textContent =
+          dpi >= 200
+            ? `Print quality: sharp (about ${dpi} dpi).`
+            : dpi >= 120
+              ? `Print quality: good for a wall (about ${dpi} dpi).`
+              : `Print quality: low (about ${dpi} dpi). It may print soft. Try a smaller size, less zoom or a bigger photo.`;
+      }
+      function ptext(L) {
+        if (!P.title && !P.sub) return;
+        const { W, m, base, t1, t2, bh, band, box: b } = L,
+          F = FONTS[P.font],
+          halo = P.tp != "below",
+          max = W - 2 * m - base * 1.2;
+        let y =
+          P.tp == "below"
+            ? b.y + b.h + (band - bh) / 2
+            : P.tp == "top"
+              ? b.y + base * 0.6
+              : b.y + b.h - bh - base * 0.6;
+        g.textAlign = "center";
+        g.lineJoin = "round";
+        g.fillStyle = P.tc;
+        g.strokeStyle = P.bg;
+        const put = (str, sz, f, yy) => {
+          g.font = f.replace("$", sz.toFixed(1));
+          const w = g.measureText(str).width;
+          if (w > max) {
+            sz *= max / w;
+            g.font = f.replace("$", sz.toFixed(1));
+          }
+          if (halo) {
+            g.lineWidth = sz * 0.2;
+            g.strokeText(str, W / 2, yy);
+          }
+          g.fillText(str, W / 2, yy);
+        };
+        if (P.title) {
+          put(F.up ? P.title.toUpperCase() : P.title, t1, F.t, y + t1 * 0.8);
+          y += t1 + base * 0.18;
+        }
+        if (P.sub) put(P.sub, t2, F.s, y + t2 * 0.95);
+      }
 
-/* price */
-function psp(){const z=SZ[P.size],per=z[2]+FN[P.fin][1],sub=per*P.qty,r=[...BK].reverse().find(x=>P.qty>=x[0]),d=r?r[1]:0,disc=sub*d;return{per,sub,d,disc,tot:sub-disc,unit:(sub-disc)/P.qty}}
-function pbk(){const p=psp(),z=SZ[P.size],dm=P.orient=='p'?z[1]:[z[1][1],z[1][0]];
- $('#bk').innerHTML=`<div><span>${z[0]} poster (${dm[0]} × ${dm[1]} cm)</span><span>${INR(z[2])}</span></div>${FN[P.fin][1]?`<div><span>${FN[P.fin][0]} finish</span><span>+${INR(FN[P.fin][1])}</span></div>`:''}<div><span>${P.qty} × ${INR(p.per)}</span><span>${INR(p.sub)}</span></div>${p.d?`<div><span>Bulk discount (${Math.round(p.d*100)}%)</span><span>−${INR(p.disc)}</span></div>`:''}<div class="tot"><span>Total</span><span>${INR(p.tot)}</span></div>`}
+      /* price */
+      function psp() {
+        const z = SZ[P.size],
+          per = z[2] + FN[P.fin][1],
+          sub = per * P.qty,
+          r = [...BK].reverse().find((x) => P.qty >= x[0]),
+          d = r ? r[1] : 0,
+          disc = sub * d;
+        return {
+          per,
+          sub,
+          d,
+          disc,
+          tot: sub - disc,
+          unit: (sub - disc) / P.qty,
+        };
+      }
+      function pbk() {
+        const p = psp(),
+          z = SZ[P.size],
+          dm = P.orient == "p" ? z[1] : [z[1][1], z[1][0]];
+        $("#bk").innerHTML =
+          `<div><span>${z[0]} poster (${dm[0]} × ${dm[1]} cm)</span><span>${INR(z[2])}</span></div>${FN[P.fin][1] ? `<div><span>${FN[P.fin][0]} finish</span><span>+${INR(FN[P.fin][1])}</span></div>` : ""}<div><span>${P.qty} × ${INR(p.per)}</span><span>${INR(p.sub)}</span></div>${p.d ? `<div><span>Bulk discount (${Math.round(p.d * 100)}%)</span><span>−${INR(p.disc)}</span></div>` : ""}<div class="tot"><span>Total</span><span>${INR(p.tot)}</span></div>`;
+      }
 
-/* controls */
-const fillChips=(k,list)=>document.querySelector(`#studio [data-k=${k}]`).innerHTML=list.map(o=>`<button data-v="${o[0]}">${o[1]}</button>`).join('');
-fillChips('size',SZ.map((z,i)=>[i,`${z[0]} · ${INR(z[2])}`]));
-fillChips('fin',FN.map((f,i)=>[i,f[1]?`${f[0]} +${INR(f[1])}`:f[0]]));
-function psync(){SL.forEach(k=>{$('#s-'+k).value=P[k];$('#o-'+k).textContent=P[k]+UN[k]});
- stu.querySelectorAll('.chips[data-k]').forEach(c=>[...c.children].forEach(b=>b.classList.toggle('on',String(P[c.dataset.k])===b.dataset.v)));
- ['flipX','flipY'].forEach(a=>stu.querySelector(`[data-act=${a}]`).setAttribute('aria-pressed',P[a]));
- $('#qv').textContent=P.qty;$('#pbg').value=P.bg;$('#ptc').value=P.tc}
-stu.addEventListener('input',e=>{const t=e.target,id=t.id;
- if(id.startsWith('s-')){const k=id.slice(2);P[k]=+t.value;$('#o-'+k).textContent=t.value+UN[k];pdraw();return}
- if(id=='ptitle')P.title=t.value;else if(id=='psub')P.sub=t.value;else if(id=='pbg')P.bg=t.value;else if(id=='ptc')P.tc=t.value;else return;
- pdraw()});
-stu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.chips[data-k]');
- if(c){const k=c.dataset.k,v=b.dataset.v;P[k]=['size','fin','font'].includes(k)?+v:v;if(k=='size'||k=='orient')pcanvas();psync();pdraw();pbk();return}
- if(b.dataset.q){P.qty=cl(P.qty+ +b.dataset.q,1,20);psync();pbk();return}
- const a=b.dataset.act;if(!a)return;
- if(a=='rl')P.rot=wrap(P.rot-90);else if(a=='rr')P.rot=wrap(P.rot+90);
- else if(a=='flipX')P.flipX=!P.flipX;else if(a=='flipY')P.flipY=!P.flipY;
- else if(a=='rpos')Object.assign(P,{zoom:100,rot:0,fx:0,fy:0,flipX:false,flipY:false});
- else if(a=='rlook')Object.assign(P,{bri:100,con:100,sat:100,flt:'none'});
- psync();pdraw()});
-if(!FOK){$('#fxnote').hidden=false;stu.querySelectorAll('#s-bri,#s-con,#s-sat,[data-k=flt] button,[data-act=rlook]').forEach(e=>e.disabled=true)}
+      /* controls */
+      const fillChips = (k, list) =>
+        (document.querySelector(`#studio [data-k=${k}]`).innerHTML = list
+          .map((o) => `<button data-v="${o[0]}">${o[1]}</button>`)
+          .join(""));
+      fillChips(
+        "size",
+        SZ.map((z, i) => [i, `${z[0]} · ${INR(z[2])}`]),
+      );
+      fillChips(
+        "fin",
+        FN.map((f, i) => [i, f[1] ? `${f[0]} +${INR(f[1])}` : f[0]]),
+      );
+      function psync() {
+        SL.forEach((k) => {
+          $("#s-" + k).value = P[k];
+          $("#o-" + k).textContent = P[k] + UN[k];
+        });
+        stu
+          .querySelectorAll(".chips[data-k]")
+          .forEach((c) =>
+            [...c.children].forEach((b) =>
+              b.classList.toggle("on", String(P[c.dataset.k]) === b.dataset.v),
+            ),
+          );
+        ["flipX", "flipY"].forEach((a) =>
+          stu
+            .querySelector(`[data-act=${a}]`)
+            .setAttribute("aria-pressed", P[a]),
+        );
+        $("#qv").textContent = P.qty;
+        $("#pbg").value = P.bg;
+        $("#ptc").value = P.tc;
+      }
+      stu.addEventListener("input", (e) => {
+        const t = e.target,
+          id = t.id;
+        if (id.startsWith("s-")) {
+          const k = id.slice(2);
+          P[k] = +t.value;
+          $("#o-" + k).textContent = t.value + UN[k];
+          pdraw();
+          return;
+        }
+        if (id == "ptitle") P.title = t.value;
+        else if (id == "psub") P.sub = t.value;
+        else if (id == "pbg") P.bg = t.value;
+        else if (id == "ptc") P.tc = t.value;
+        else return;
+        pdraw();
+      });
+      stu.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        const c = b.closest(".chips[data-k]");
+        if (c) {
+          const k = c.dataset.k,
+            v = b.dataset.v;
+          P[k] = ["size", "fin", "font"].includes(k) ? +v : v;
+          if (k == "size" || k == "orient") pcanvas();
+          psync();
+          pdraw();
+          pbk();
+          return;
+        }
+        if (b.dataset.q) {
+          P.qty = cl(P.qty + +b.dataset.q, 1, 20);
+          psync();
+          pbk();
+          return;
+        }
+        const a = b.dataset.act;
+        if (!a) return;
+        if (a == "rl") P.rot = wrap(P.rot - 90);
+        else if (a == "rr") P.rot = wrap(P.rot + 90);
+        else if (a == "flipX") P.flipX = !P.flipX;
+        else if (a == "flipY") P.flipY = !P.flipY;
+        else if (a == "rpos")
+          Object.assign(P, {
+            zoom: 100,
+            rot: 0,
+            fx: 0,
+            fy: 0,
+            flipX: false,
+            flipY: false,
+          });
+        else if (a == "rlook")
+          Object.assign(P, { bri: 100, con: 100, sat: 100, flt: "none" });
+        psync();
+        pdraw();
+      });
+      if (!FOK) {
+        $("#fxnote").hidden = false;
+        stu
+          .querySelectorAll(
+            "#s-bri,#s-con,#s-sat,[data-k=flt] button,[data-act=rlook]",
+          )
+          .forEach((e) => (e.disabled = true));
+      }
 
-/* drag to move, arrows to nudge, Ctrl + scroll to zoom */
-cv.addEventListener('pointerdown',e=>{dg={x:e.clientX,y:e.clientY,fx:P.fx,fy:P.fy};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!dg)return;const s=cv.width/cv.getBoundingClientRect().width,b=lay().box;
- P.fx=Math.round(cl(dg.fx+(e.clientX-dg.x)*s/b.w*100)*10)/10;P.fy=Math.round(cl(dg.fy+(e.clientY-dg.y)*s/b.h*100)*10)/10;psync();pdraw()});
-cv.addEventListener('pointerup',()=>dg=null);cv.addEventListener('pointercancel',()=>dg=null);
-cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();
- const n=e.shiftKey?5:1;P.fx=cl(P.fx+d[0]*n);P.fy=cl(P.fy+d[1]*n);psync();pdraw()});
-cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();P.zoom=Math.round(cl(P.zoom*(e.deltaY<0?1.05:.95),20,300));psync();pdraw()},{passive:false});
+      /* drag to move, arrows to nudge, Ctrl + scroll to zoom */
+      cv.addEventListener("pointerdown", (e) => {
+        dg = { x: e.clientX, y: e.clientY, fx: P.fx, fy: P.fy };
+        cv.setPointerCapture(e.pointerId);
+      });
+      cv.addEventListener("pointermove", (e) => {
+        if (!dg) return;
+        const s = cv.width / cv.getBoundingClientRect().width,
+          b = lay().box;
+        P.fx =
+          Math.round(cl(dg.fx + (((e.clientX - dg.x) * s) / b.w) * 100) * 10) /
+          10;
+        P.fy =
+          Math.round(cl(dg.fy + (((e.clientY - dg.y) * s) / b.h) * 100) * 10) /
+          10;
+        psync();
+        pdraw();
+      });
+      cv.addEventListener("pointerup", () => (dg = null));
+      cv.addEventListener("pointercancel", () => (dg = null));
+      cv.addEventListener("keydown", (e) => {
+        const d = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+        }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        const n = e.shiftKey ? 5 : 1;
+        P.fx = cl(P.fx + d[0] * n);
+        P.fy = cl(P.fy + d[1] * n);
+        psync();
+        pdraw();
+      });
+      cv.addEventListener(
+        "wheel",
+        (e) => {
+          if (!e.ctrlKey) return;
+          e.preventDefault();
+          P.zoom = Math.round(
+            cl(P.zoom * (e.deltaY < 0 ? 1.05 : 0.95), 20, 300),
+          );
+          psync();
+          pdraw();
+        },
+        { passive: false },
+      );
 
-/* photo loading. Big photos are shrunk to a working copy so sliders stay smooth. */
-function useImg(im,isVec){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,sc=Math.min(1,2400/Math.max(w,h)),c=document.createElement('canvas');
- c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
- img=c;up=1/sc;vec=isVec;Object.assign(P,DEF);P.orient=w>h?'l':'p';pcanvas();psync();pdraw();pbk()}
-function pload(f){if(!f||!/^image\/(png|jpe?g|webp)$/.test(f.type))return toast('Use a PNG, JPG or WebP photo');
- const u=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{useImg(im,false);URL.revokeObjectURL(u);toast('Photo loaded')};
- im.onerror=()=>{URL.revokeObjectURL(u);toast('That file could not be opened')};im.src=u}
-$('#file').onchange=e=>{pload(e.target.files[0]);e.target.value=''};
-const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');pload(e.dataTransfer.files[0])};
+      /* photo loading. Big photos are shrunk to a working copy so sliders stay smooth. */
+      function useImg(im, isVec) {
+        const w = im.naturalWidth || im.width,
+          h = im.naturalHeight || im.height,
+          sc = Math.min(1, 2400 / Math.max(w, h)),
+          c = document.createElement("canvas");
+        c.width = Math.round(w * sc);
+        c.height = Math.round(h * sc);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        img = c;
+        up = 1 / sc;
+        vec = isVec;
+        Object.assign(P, DEF);
+        P.orient = w > h ? "l" : "p";
+        pcanvas();
+        psync();
+        pdraw();
+        pbk();
+      }
+      function pload(f) {
+        if (!f || !/^image\/(png|jpe?g|webp)$/.test(f.type))
+          return toast("Use a PNG, JPG or WebP photo");
+        const u = URL.createObjectURL(f),
+          im = new Image();
+        im.onload = () => {
+          useImg(im, false);
+          URL.revokeObjectURL(u);
+          toast("Photo loaded");
+        };
+        im.onerror = () => {
+          URL.revokeObjectURL(u);
+          toast("That file could not be opened");
+        };
+        im.src = u;
+      }
+      $("#file").onchange = (e) => {
+        pload(e.target.files[0]);
+        e.target.value = "";
+      };
+      const dz = $("#drop");
+      dz.ondragover = (e) => {
+        e.preventDefault();
+        dz.classList.add("over");
+      };
+      dz.ondragleave = () => dz.classList.remove("over");
+      dz.ondrop = (e) => {
+        e.preventDefault();
+        dz.classList.remove("over");
+        pload(e.dataTransfer.files[0]);
+      };
 
-$('#sdl').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='pasteup-poster.png';a.click()};
-$('#sadd').onclick=()=>{const t=document.createElement('canvas'),k=240/Math.max(cv.width,cv.height);t.width=Math.round(cv.width*k);t.height=Math.round(cv.height*k);
- t.getContext('2d').drawImage(cv,0,0,t.width,t.height);const p=psp();
- addItem({id:'custom'+Date.now(),name:'Custom poster',o:`${SZ[P.size][0]} · ${P.orient=='p'?'Portrait':'Landscape'} · ${FN[P.fin][0]}`,price:p.unit,qty:P.qty,img:t.toDataURL('image/jpeg',.8)})};
+      $("#sdl").onclick = () => {
+        const a = document.createElement("a");
+        a.href = cv.toDataURL("image/png");
+        a.download = "pasteup-poster.png";
+        a.click();
+      };
+      $("#sadd").onclick = () => {
+        const t = document.createElement("canvas"),
+          k = 240 / Math.max(cv.width, cv.height);
+        t.width = Math.round(cv.width * k);
+        t.height = Math.round(cv.height * k);
+        t.getContext("2d").drawImage(cv, 0, 0, t.width, t.height);
+        const p = psp();
+        addItem({
+          id: "custom" + Date.now(),
+          name: "Custom poster",
+          o: `${SZ[P.size][0]} · ${P.orient == "p" ? "Portrait" : "Landscape"} · ${FN[P.fin][0]}`,
+          price: p.unit,
+          qty: P.qty,
+          img: t.toDataURL("image/jpeg", 0.8),
+        });
+      };
 
-/* start with sample artwork so the studio is never empty */
-pcanvas();psync();pbk();pdraw();
-{const pi=D.findIndex(p=>p[0]=='p');if(pi>=0){const sm=new Image(),svg=decodeURIComponent(art(D[pi]).slice(U('').length)).replace('<svg ','<svg width="900" height="1200" ');sm.onload=()=>useImg(sm,true);sm.src=U(svg)}}
-</script>
-</body>
+      /* start with sample artwork so the studio is never empty */
+      pcanvas();
+      psync();
+      pbk();
+      pdraw();
+      {
+        const pi = D.findIndex((p) => p[0] == "p");
+        if (pi >= 0) {
+          const sm = new Image(),
+            svg = decodeURIComponent(art(D[pi]).slice(U("").length)).replace(
+              "<svg ",
+              '<svg width="900" height="1200" ',
+            );
+          sm.onload = () => useImg(sm, true);
+          sm.src = U(svg);
+        }
+      }
+    </script>
+  </body>
 </html>
