@@ -810,7 +810,7 @@
           red: "#d4452a",
         }, // site colours
         trending: ["Desert", "Night"], // trend names that are hot right now
-        ringCards: 32, // how many cards in the 3D hero ring
+        ringCards: 15, // how many cards in the 3D hero ring
         shipping: { freeAbove: 999, fee: 59 },
         coupons: { PASTE10: 0.1 }, // CODE: discount (0.1 = 10% off)
         /* base = price of the smallest size. Each size is [label, price multiplier],
@@ -1029,7 +1029,7 @@
           `<svg ${X} viewBox="0 0 300 400"><rect width="300" height="400" fill="${bg}"/><rect x="12" y="12" width="276" height="376" fill="none" stroke="${C}" stroke-width="2"/>${mo}<text x="26" y="352" font-family="Impact,Arial Narrow,sans-serif" font-size="30" fill="${C}">${n.toUpperCase()}</text><text x="27" y="373" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="${C}">${s}</text></svg>`,
         );
       }
-      const AU = D.map((p) => p[7].image || art(p));
+      const AU = D.map((p) => p[7].   image || art(p));
 
       /* ---------- Pricing options (from CONFIG) ---------- */
       const OPT = CONFIG.options;
