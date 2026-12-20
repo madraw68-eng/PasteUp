@@ -121,7 +121,7 @@
       #ring {
         position: absolute;
         left: 50%;
-        top: 36%;
+        top: 45%;
         width: 0;
         height: 0;
         transform-style: preserve-3d;
@@ -413,6 +413,10 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
+        overscroll-behavior: contain;
+      }
+      body.cart-open {
+        overflow: hidden;
       }
       #cart.open {
         transform: none;
@@ -469,9 +473,250 @@
         color: var(--mut);
         text-align: center;
       }
+      body {
+        background:
+          radial-gradient(ellipse at 12% 18%, #2d6a6726, transparent 34%),
+          radial-gradient(ellipse at 88% 42%, #e3a52b24, transparent 32%),
+          var(--bg);
+      }
+      header {
+        background: #f7f8f2b8;
+        border-bottom: 1px solid #ffffffa6;
+        box-shadow: 0 8px 30px #17130f12;
+        backdrop-filter: blur(18px) saturate(1.35);
+        -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      }
+      header nav a,
+      header nav button {
+        padding: 8px 12px;
+        border: 1px solid #ffffff99;
+        border-radius: 12px;
+        background: #ffffff4d;
+        text-decoration: none;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+      header nav a:hover,
+      header nav button:hover {
+        transform: translateY(-1px);
+        background: #ffffffa6;
+      }
+      .menu-toggle {
+        display: none;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid #ffffffb3;
+        border-radius: 12px;
+        background: #ffffff75;
+        box-shadow: 0 6px 18px #17130f10;
+        font-size: 22px;
+      }
+      .cap {
+        border-top: 1px solid #ffffff8c;
+        background: linear-gradient(transparent, #f7f8f2b8 45%);
+        backdrop-filter: blur(16px) saturate(1.3);
+        -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      }
+      section {
+        margin: 40px auto;
+        border: 1px solid #ffffffa6;
+        border-radius: 28px;
+        background: #ffffff4a;
+        box-shadow: 0 20px 60px #17130f0d;
+        backdrop-filter: blur(12px) saturate(1.15);
+        -webkit-backdrop-filter: blur(12px) saturate(1.15);
+      }
+      .btn,
+      .chips button,
+      .qty button,
+      .row .q button {
+        border: 1px solid #ffffffc7;
+        border-radius: 12px;
+        background: #ffffff75;
+        box-shadow: 0 6px 18px #17130f10;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          background 0.2s ease;
+      }
+      .btn:hover,
+      .chips button:hover,
+      .qty button:hover,
+      .row .q button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px #17130f1c;
+      }
+      .btn.f,
+      .chips .on,
+      .ctl .chips [aria-pressed="true"] {
+        border-color: #ffffff70;
+        background: linear-gradient(135deg, #17130feF, #2d6a67eF);
+        color: #fff;
+      }
+      #grid {
+        gap: 48px;
+      }
+      .t {
+        padding: 12px;
+        overflow: hidden;
+        border: 1px solid #ffffffb3;
+        border-radius: 20px;
+        background: #ffffff80;
+        box-shadow: 0 16px 38px #17130f14;
+        backdrop-filter: blur(14px) saturate(1.2);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      }
+      .t img {
+        border-radius: 12px;
+      }
+      .pv,
+      .ctl {
+        padding: 18px;
+        border: 1px solid #ffffffb3;
+        border-radius: 22px;
+        background: #ffffff80;
+        box-shadow: 0 18px 44px #17130f12;
+        backdrop-filter: blur(16px) saturate(1.2);
+        -webkit-backdrop-filter: blur(16px) saturate(1.2);
+      }
+      .cvw {
+        border: 1px solid #ffffffb3;
+        border-radius: 16px;
+        background: #ffffff70;
+      }
+      #cv {
+        border-radius: 6px;
+      }
+      .grp {
+        margin-bottom: 10px;
+        padding: 12px;
+        border: 1px solid #ffffffa6;
+        border-radius: 14px;
+        background: #ffffff59;
+      }
+      .grp summary {
+        padding-bottom: 2px;
+      }
+      .drop {
+        border-color: #2d6a6780;
+        border-radius: 12px;
+        background: #ffffff59;
+      }
+      .ctl input[type="text"],
+      #co input {
+        border: 1px solid #ffffffd1;
+        border-radius: 10px;
+        background: #ffffffa1;
+        box-shadow: inset 0 1px 3px #17130f0a;
+      }
+      .sl input {
+        accent-color: var(--teal);
+      }
+      .ctl > .btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+      }
+      .ctl > .btn + .btn {
+        margin-top: 8px;
+      }
+      dialog {
+        position: fixed;
+        inset: 0;
+        width: min(940px, 92vw);
+        max-height: 90vh;
+        max-height: 90dvh;
+        margin: auto;
+        overflow: auto;
+        border: 1px solid #ffffffc9;
+        border-radius: 26px;
+        background: #f7f8f2d9;
+        box-shadow: 0 28px 90px #0005;
+        backdrop-filter: blur(28px) saturate(1.4);
+        -webkit-backdrop-filter: blur(28px) saturate(1.4);
+      }
+      dialog::backdrop {
+        background: #10191d70;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      .pg {
+        align-items: center;
+        gap: 32px;
+        padding: 28px;
+      }
+      .pg img {
+        max-height: 72vh;
+        object-fit: contain;
+        border: 1px solid #ffffffb3;
+        border-radius: 14px;
+        box-shadow: 0 18px 48px #17130f24;
+      }
+      .pg > div {
+        position: relative;
+        padding-top: 38px;
+      }
+      .x {
+        position: absolute;
+        z-index: 1;
+        top: 10px;
+        right: 10px;
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid #ffffffd1;
+        border-radius: 50%;
+        background: #ffffffa6;
+        box-shadow: 0 6px 20px #17130f18;
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      #cart {
+        border-left: 1px solid #ffffffb3;
+        background: #f7f8f2d9;
+        box-shadow: -18px 0 60px #17130f20;
+        backdrop-filter: blur(24px) saturate(1.3);
+        -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      }
+      #cart > div:first-child,
+      #co form {
+        position: relative;
+      }
+      .row {
+        padding: 12px;
+        border: 1px solid #ffffffa6;
+        border-radius: 14px;
+        background: #ffffff70;
+      }
+      .row img {
+        border-radius: 8px;
+      }
+      #toast {
+        border: 1px solid #ffffff70;
+        border-radius: 14px;
+        background: #17130feF;
+        box-shadow: 0 12px 32px #17130f40;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+      footer {
+        border-top: 1px solid #ffffff80;
+        background: #ffffff40;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
       @media (max-width: 760px) {
         header {
           padding: 12px 16px;
+          flex-wrap: wrap;
         }
         header nav {
           gap: 14px;
@@ -481,6 +726,38 @@
           white-space: nowrap;
           font-size: 14px;
         }
+        header nav a,
+        header nav button {
+          padding: 6px 8px;
+        }
+        .menu-toggle {
+          display: grid;
+          margin-left: auto;
+        }
+        header nav {
+          display: none;
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 12px;
+          right: 12px;
+          padding: 12px;
+          flex-direction: column;
+          gap: 8px;
+          border: 1px solid #ffffffc9;
+          border-radius: 18px;
+          background: #f7f8f2eF;
+          box-shadow: 0 16px 40px #17130f24;
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+        }
+        header nav.open {
+          display: flex;
+        }
+        header nav a,
+        header nav button {
+          width: 100%;
+          text-align: left;
+        }
         .brand {
           font-size: 24px;
         }
@@ -489,7 +766,20 @@
           align-items: flex-start;
           justify-content: center;
           gap: 8px;
-          padding: 0 16px;
+          height: auto;
+          min-height: 0;
+          padding: 16px;
+        }
+        #stage {
+          inset: 0 0 210px;
+        }
+        .cap div:last-child {
+          width: 100%;
+          gap: 8px;
+        }
+        .cap div:last-child .btn:last-child {
+          flex-basis: 100%;
+          text-align: center;
         }
         #studio .wrap,
         .pg {
@@ -504,6 +794,21 @@
         section {
           padding: 70px 16px;
         }
+        section {
+          margin: 24px 12px;
+          border-radius: 22px;
+        }
+        .pv,
+        .ctl {
+          padding: 12px;
+        }
+        .pg {
+          gap: 18px;
+          padding: 18px;
+        }
+        .pg img {
+          max-height: 42vh;
+        }
       }
     </style>
   </head>
@@ -515,10 +820,22 @@
 -->
     <header>
       <a class="brand disp" href="#hero">PASTEUP</a>
-      <nav>
+  <button
+    id="mb"
+    class="menu-toggle"
+    type="button"
+    aria-label="Open menu"
+    aria-controls="nav"
+    aria-expanded="false"
+  >
+    ☰
+  </button>
+  <nav id="nav">
         <a href="#shop">Shop</a>
         <a href="#studio">Poster studio</a>
-        <button id="cb">Cart (<span id="cc">0</span>)</button>
+        <button id="cb" aria-controls="cart" aria-expanded="false">
+          Cart (<span id="cc">0</span>)
+        </button>
       </nav>
     </header>
 
@@ -731,7 +1048,9 @@
 
     <aside id="cart" aria-label="Cart">
       <div>
-        <button class="x" id="cx">Close</button>
+        <button class="x" id="cx" aria-label="Close cart" title="Close cart">
+          ×
+        </button>
         <h2 class="disp" style="font-size: 48px">Cart</h2>
       </div>
       <div id="items"></div>
@@ -755,7 +1074,15 @@
 
     <dialog id="co">
       <form id="cof">
-        <button type="button" class="x" id="cox">Close</button>
+        <button
+          type="button"
+          class="x"
+          id="cox"
+          aria-label="Close delivery details"
+          title="Close delivery details"
+        >
+          ×
+        </button>
         <h2 class="disp" style="font-size: 44px">Delivery details</h2>
         <input
           required
@@ -1073,17 +1400,23 @@
         last = Date.now(),
         sel = -1,
         sx = 0,
-        t0 = 0;
+        t0 = 0,
+        frameId = 0;
       function size() {
         W =
           innerWidth < 760
-            ? innerWidth * 0.5
-            : Math.min(310, innerWidth * 0.22);
+            ? Math.min(innerWidth * 0.36, innerHeight * 0.3)
+            : Math.min(260, innerWidth * 0.18, innerHeight * 0.3);
         ring.style.setProperty("--w", W + "px");
+        requestFrame();
       }
       size();
       addEventListener("resize", size);
+      function requestFrame() {
+        if (!frameId && !document.hidden) frameId = requestAnimationFrame(frame);
+      }
       function frame() {
+        frameId = 0;
         rot += (tgt - rot) * 0.09;
         mx += (tmx - mx) * 0.06;
         my += (tmy - my) * 0.06;
@@ -1102,12 +1435,18 @@
           $("#cn").textContent = p[1];
           $("#cs").textContent = `Wall poster · from ${INR(price(p, 0, 0))}`;
         }
-        requestAnimationFrame(frame);
+        if (
+          Math.abs(tgt - rot) > 0.02 ||
+          Math.abs(tmx - mx) > 0.002 ||
+          Math.abs(tmy - my) > 0.002
+        )
+          requestFrame();
       }
-      frame();
+      document.addEventListener("visibilitychange", requestFrame);
       const go = (k) => {
         tgt += ((((-k * ST - tgt) % 360) + 540) % 360) - 180;
         last = Date.now();
+        requestFrame();
       };
       $("#stage").addEventListener("pointerdown", (e) => {
         drag = 1;
@@ -1121,15 +1460,22 @@
           const dx = e.clientX - sx;
           if (Math.abs(dx) > 6) moved = 1;
           tgt = t0 + dx * 0.22;
+          requestFrame();
         } else {
-          tmx = e.clientX / innerWidth - 0.5;
-          tmy = e.clientY / innerHeight - 0.5;
+          const nextMx = e.clientX / innerWidth - 0.5,
+            nextMy = e.clientY / innerHeight - 0.5;
+          if (nextMx != tmx || nextMy != tmy) {
+            tmx = nextMx;
+            tmy = nextMy;
+            requestFrame();
+          }
         }
       });
       addEventListener("pointerup", () => {
         if (drag) {
           drag = 0;
           if (moved) tgt = Math.round(tgt / ST) * ST;
+          requestFrame();
         }
       });
       ring.addEventListener("click", (e) => {
@@ -1147,15 +1493,20 @@
         if (e.key == "ArrowRight") {
           tgt -= ST;
           last = Date.now();
+          requestFrame();
         }
         if (e.key == "ArrowLeft") {
           tgt += ST;
           last = Date.now();
+          requestFrame();
         }
       });
       if (!RM)
         setInterval(() => {
-          if (!drag && Date.now() - last > 2800) tgt -= ST;
+          if (!drag && Date.now() - last > 2800) {
+            tgt -= ST;
+            requestFrame();
+          }
         }, 3200);
       $("#cv1").onclick = () => openP(idx(sel));
       $("#cv2").onclick = () => quick(idx(sel));
@@ -1181,7 +1532,7 @@
           .filter((o) => match(o.p))
           .map(
             (o) =>
-              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p, 0, 0))}</span></button>`,
+              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p, 0, 0))}</span></button>`,
           )
           .join("");
       }
@@ -1213,7 +1564,7 @@
       function drawP() {
         const p = D[cur.i],
           o = OPT[p[0]];
-        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}"><div><button class="x" data-x>Close</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<b>Finish</b>${chips(o.mt, "m", cur.m)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z, cur.m) * cur.q)}</button></div></div>`;
+        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}" decoding="async"><div><button class="x" data-x aria-label="Close product details" title="Close product details">×</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<b>Finish</b>${chips(o.mt, "m", cur.m)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z, cur.m) * cur.q)}</button></div></div>`;
       }
       pd.onclick = (e) => {
         const b = e.target.closest("button");
@@ -1247,6 +1598,38 @@
       }
 
       /* ---------- Cart ---------- */
+      const nav = $("#nav"),
+        menuButton = $("#mb");
+      function closeMenu() {
+        nav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open menu");
+      }
+      menuButton.onclick = () => {
+        const open = nav.classList.toggle("open");
+        menuButton.setAttribute("aria-expanded", String(open));
+        menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      };
+      nav.addEventListener("click", (e) => {
+        if (e.target.closest("a")) closeMenu();
+      });
+      addEventListener("pointerdown", (e) => {
+        if (
+          nav.classList.contains("open") &&
+          !nav.contains(e.target) &&
+          e.target != menuButton
+        )
+          closeMenu();
+      });
+      addEventListener("keydown", (e) => {
+        if (e.key == "Escape" && !document.querySelector("dialog[open]")) {
+          closeMenu();
+          setCartOpen(false);
+        }
+      });
+      addEventListener("resize", () => {
+        if (innerWidth > 760) closeMenu();
+      });
       let cart = [],
         coupon = 0;
       try {
@@ -1287,7 +1670,7 @@
           ? cart
               .map(
                 (c, i) =>
-                  `<div class="row"><img src="${c.img}" alt=""><div><b>${c.name}</b><small>${c.o}</small><div class="q"><button data-d="-1" data-i="${i}" aria-label="Fewer">−</button>${c.qty}<button data-d="1" data-i="${i}" aria-label="More">+</button><button data-r="${i}" style="width:auto;border:0;text-decoration:underline">Remove</button></div></div><span>${INR(c.price * c.qty)}</span></div>`,
+                  `<div class="row"><img src="${c.img}" alt="" loading="lazy" decoding="async"><div><b>${c.name}</b><small>${c.o}</small><div class="q"><button data-d="-1" data-i="${i}" aria-label="Fewer">−</button>${c.qty}<button data-d="1" data-i="${i}" aria-label="More">+</button><button data-r="${i}" style="width:auto;border:0;text-decoration:underline">Remove</button></div></div><span>${INR(c.price * c.qty)}</span></div>`,
               )
               .join("")
           : "<p>Your cart is empty. Pick a poster in the shop or design your own in the studio.</p>";
@@ -1307,8 +1690,16 @@
         save();
         rc();
       };
-      $("#cb").onclick = () => $("#cart").classList.add("open");
-      $("#cx").onclick = () => $("#cart").classList.remove("open");
+      function setCartOpen(open) {
+        $("#cart").classList.toggle("open", open);
+        document.body.classList.toggle("cart-open", open);
+        $("#cb").setAttribute("aria-expanded", String(open));
+      }
+      $("#cb").onclick = () => {
+        closeMenu();
+        setCartOpen(true);
+      };
+      $("#cx").onclick = () => setCartOpen(false);
       $("#capp").onclick = () => {
         const c = CONFIG.coupons[$("#cpn").value.trim().toUpperCase()];
         if (c) {
