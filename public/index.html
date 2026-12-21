@@ -644,6 +644,11 @@
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
       }
+      #pd {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        overflow: hidden;
+      }
       .pg {
         align-items: center;
         gap: 32px;
@@ -805,11 +810,28 @@
           padding: 12px;
         }
         .pg {
-          gap: 18px;
-          padding: 18px;
+          align-items: start;
+          gap: 10px;
+          padding: 60px 18px 12px;
         }
         .pg img {
-          max-height: 42vh;
+          width: auto;
+          max-width: 100%;
+          max-height: 33vh;
+          justify-self: center;
+        }
+        .pg h2 {
+          font-size: clamp(30px, 8vw, 40px);
+          margin-bottom: 4px;
+        }
+        .pg .lead {
+          margin-bottom: 10px;
+        }
+        .pg .chips {
+          margin: 4px 0 8px;
+        }
+        .pg .qty {
+          margin: 4px 0 10px;
         }
       }
     </style>
@@ -1144,7 +1166,7 @@
         options: {
           p: {
             base: 399,
-            txt: "Wall poster on 170 gsm paper, ready to frame.",
+            txt: "Wall poster on 250 gsm paper, ready to frame.",
             sz: [
               ["A4", 1],
               ["A3", 1.6],
