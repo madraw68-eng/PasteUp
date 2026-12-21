@@ -121,7 +121,7 @@
       #ring {
         position: absolute;
         left: 50%;
-        top: 45%;
+        top: 39%;
         width: 0;
         height: 0;
         transform-style: preserve-3d;
@@ -657,8 +657,7 @@
         box-shadow: 0 18px 48px #17130f24;
       }
       .pg > div {
-        position: relative;
-        padding-top: 38px;
+        padding-top: 0;
       }
       .x {
         position: absolute;
@@ -773,6 +772,9 @@
         #stage {
           inset: 0 0 210px;
         }
+        #ring {
+          top: 43%;
+        }
         .cap div:last-child {
           width: 100%;
           gap: 8px;
@@ -861,7 +863,7 @@
       <section id="shop">
         <h2 class="disp">Stick it on the wall</h2>
         <p class="lead">
-          Wall posters in three sizes and two finishes. Printed in small runs,
+          Wall posters in A4 and A3. Printed in small runs,
           shipped across India. Want your own photo on the wall? Use the poster
           studio below.
         </p>
@@ -915,8 +917,6 @@
                 <button data-v="p">Portrait</button
                 ><button data-v="l">Landscape</button>
               </div>
-              <label>Finish</label>
-              <div class="chips" data-k="fin"></div>
             </details>
             <details class="grp" open>
               <summary>Position, zoom and angle</summary>
@@ -1140,8 +1140,7 @@
         ringCards: 15, // how many cards in the 3D hero ring
         shipping: { freeAbove: 999, fee: 59 },
         coupons: { PASTE10: 0.1 }, // CODE: discount (0.1 = 10% off)
-        /* base = price of the smallest size. Each size is [label, price multiplier],
-     each material/finish is [label, extra price]. */
+        /* base = price of the smallest size. Each size is [label, price multiplier]. */
         options: {
           p: {
             base: 399,
@@ -1149,28 +1148,15 @@
             sz: [
               ["A4", 1],
               ["A3", 1.6],
-              ["A2", 2.4],
-            ],
-            mt: [
-              ["Matte", 0],
-              ["Satin", 60],
             ],
           },
         },
         /* Poster studio. sizes: [label, [width cm, height cm], price per poster].
-     finishes: [label, extra price per poster].
      bulk: order this many or more, get this discount (0.05 = 5% off). */
         studio: {
           sizes: [
             ["A4", [21, 29.7], 349],
             ["A3", [29.7, 42], 499],
-            ["A2", [42, 59.4], 799],
-            ["A1", [59.4, 84.1], 1299],
-          ],
-          finishes: [
-            ["Matte", 0],
-            ["Satin", 60],
-            ["Gloss", 90],
           ],
           bulk: { 3: 0.05, 5: 0.1, 10: 0.15 },
         },
@@ -1360,9 +1346,9 @@
 
       /* ---------- Pricing options (from CONFIG) ---------- */
       const OPT = CONFIG.options;
-      const price = (p, z, m) => {
+      const price = (p, z) => {
         const o = OPT[p[0]];
-        return (p[7].price || o.base) * o.sz[z][1] + o.mt[m][1];
+        return (p[7].price || o.base) * o.sz[z][1];
       };
       Object.entries(CONFIG.theme).forEach(([k, v]) =>
         document.documentElement.style.setProperty("--" + k, v),
@@ -1388,6 +1374,7 @@
         )
         .join("");
       const cardEls = [...ring.children];
+      const cardShadows = cardEls.map(() => -1);
       let W = 0,
         rot = 0,
         tgt = 0,
@@ -1401,12 +1388,13 @@
         sel = -1,
         sx = 0,
         t0 = 0,
-        frameId = 0;
+        frameId = 0,
+        frameTime = 0;
       function size() {
         W =
           innerWidth < 760
-            ? Math.min(innerWidth * 0.36, innerHeight * 0.3)
-            : Math.min(260, innerWidth * 0.18, innerHeight * 0.3);
+            ? Math.min(190, innerWidth * 0.42, innerHeight * 0.34)
+            : Math.min(300, innerWidth * 0.2, innerHeight * 0.38);
         ring.style.setProperty("--w", W + "px");
         requestFrame();
       }
@@ -1415,25 +1403,30 @@
       function requestFrame() {
         if (!frameId && !document.hidden) frameId = requestAnimationFrame(frame);
       }
-      function frame() {
+      function frame(now) {
         frameId = 0;
-        rot += (tgt - rot) * 0.09;
-        mx += (tmx - mx) * 0.06;
-        my += (tmy - my) * 0.06;
+        const dt = frameTime ? Math.min(now - frameTime, 50) : 16.667;
+        frameTime = now;
+        const rotEase = 1 - Math.pow(0.91, dt / 16.667);
+        const pointerEase = 1 - Math.pow(0.94, dt / 16.667);
+        rot += (tgt - rot) * rotEase;
+        mx += (tmx - mx) * pointerEase;
+        my += (tmy - my) * pointerEase;
         ring.style.transform = `translateZ(${-W * 2.6}px) rotateX(${-20 - my * 5}deg) rotateY(${rot + mx * 8}deg)`;
         cardEls.forEach((c, k) => {
           const a = ((((k * ST + rot) % 360) + 540) % 360) - 180;
-          c.style.setProperty(
-            "--sh",
-            Math.min(0.62, (Math.abs(a) / 180) * 0.85).toFixed(2),
-          );
+          const shadow = Math.min(0.62, (Math.abs(a) / 180) * 0.85);
+          if (Math.abs(shadow - cardShadows[k]) >= 0.02) {
+            cardShadows[k] = shadow;
+            c.style.setProperty("--sh", shadow.toFixed(2));
+          }
         });
         const s = ((Math.round(-tgt / ST) % N) + N) % N;
         if (s != sel) {
           sel = s;
           const p = D[idx(s)];
           $("#cn").textContent = p[1];
-          $("#cs").textContent = `Wall poster · from ${INR(price(p, 0, 0))}`;
+          $("#cs").textContent = `Wall poster · from ${INR(price(p, 0))}`;
         }
         if (
           Math.abs(tgt - rot) > 0.02 ||
@@ -1448,7 +1441,8 @@
         last = Date.now();
         requestFrame();
       };
-      $("#stage").addEventListener("pointerdown", (e) => {
+      const stage = $("#stage");
+      stage.addEventListener("pointerdown", (e) => {
         drag = 1;
         moved = 0;
         sx = e.clientX;
@@ -1461,7 +1455,7 @@
           if (Math.abs(dx) > 6) moved = 1;
           tgt = t0 + dx * 0.22;
           requestFrame();
-        } else {
+        } else if (stage.contains(e.target)) {
           const nextMx = e.clientX / innerWidth - 0.5,
             nextMy = e.clientY / innerHeight - 0.5;
           if (nextMx != tmx || nextMy != tmy) {
@@ -1469,6 +1463,10 @@
             tmy = nextMy;
             requestFrame();
           }
+        } else if (tmx || tmy) {
+          tmx = 0;
+          tmy = 0;
+          requestFrame();
         }
       });
       addEventListener("pointerup", () => {
@@ -1503,7 +1501,12 @@
       });
       if (!RM)
         setInterval(() => {
-          if (!drag && Date.now() - last > 2800) {
+          if (
+            !drag &&
+            !document.hidden &&
+            scrollY <= innerHeight * 0.6 &&
+            Date.now() - last > 2800
+          ) {
             tgt -= ST;
             requestFrame();
           }
@@ -1532,7 +1535,7 @@
           .filter((o) => match(o.p))
           .map(
             (o) =>
-              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p, 0, 0))}</span></button>`,
+              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p, 0))}</span></button>`,
           )
           .join("");
       }
@@ -1557,14 +1560,14 @@
       const chips = (arr, k, on) =>
         `<div class="chips">${arr.map((a, i) => `<button data-${k}="${i}" class="${i == on ? "on" : ""}">${a[0]}</button>`).join("")}</div>`;
       function openP(i) {
-        cur = { i, z: 0, m: 0, q: 1 };
+        cur = { i, z: 0, q: 1 };
         drawP();
         pd.showModal();
       }
       function drawP() {
         const p = D[cur.i],
           o = OPT[p[0]];
-        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}" decoding="async"><div><button class="x" data-x aria-label="Close product details" title="Close product details">×</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<b>Finish</b>${chips(o.mt, "m", cur.m)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z, cur.m) * cur.q)}</button></div></div>`;
+        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}" decoding="async"><div><button class="x" data-x aria-label="Close product details" title="Close product details">×</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z) * cur.q)}</button></div></div>`;
       }
       pd.onclick = (e) => {
         const b = e.target.closest("button");
@@ -1572,26 +1575,24 @@
         const d = b.dataset;
         if ("x" in d) return pd.close();
         if (d.z) cur.z = +d.z;
-        if (d.m) cur.m = +d.m;
         if (d.q) cur.q = Math.max(1, Math.min(20, cur.q + +d.q));
         if ("add" in d) {
-          quick(cur.i, cur.z, cur.m, cur.q);
+          quick(cur.i, cur.z, cur.q);
           return pd.close();
         }
-        if (b.hasAttribute("data-z") || b.hasAttribute("data-m") || d.q)
-          drawP();
+        if (b.hasAttribute("data-z") || d.q) drawP();
       };
       pd.addEventListener("click", (e) => {
         if (e.target == pd) pd.close();
       });
-      function quick(i, z = 0, m = 0, q = 1) {
+      function quick(i, z = 0, q = 1) {
         const p = D[i],
           o = OPT[p[0]];
         addItem({
-          id: p[1] + z + m,
+          id: p[1] + z,
           name: p[1],
-          o: `${o.sz[z][0]} · ${o.mt[m][0]}`,
-          price: price(p, z, m),
+          o: o.sz[z][0],
+          price: price(p, z),
           qty: q,
           img: AU[i],
         });
@@ -1739,7 +1740,6 @@
       /* ---------- Poster studio ---------- */
       const SC = CONFIG.studio,
         SZ = SC.sizes,
-        FN = SC.finishes,
         BK = Object.entries(SC.bulk)
           .map(([q, d]) => [+q, d])
           .sort((a, b) => a[0] - b[0]);
@@ -1782,7 +1782,6 @@
       const P = {
         size: Math.min(1, SZ.length - 1),
         orient: "p",
-        fin: 0,
         qty: 1,
         fit: "fill",
         bw: 0,
@@ -1947,7 +1946,7 @@
       /* price */
       function psp() {
         const z = SZ[P.size],
-          per = z[2] + FN[P.fin][1],
+          per = z[2],
           sub = per * P.qty,
           r = [...BK].reverse().find((x) => P.qty >= x[0]),
           d = r ? r[1] : 0,
@@ -1966,7 +1965,7 @@
           z = SZ[P.size],
           dm = P.orient == "p" ? z[1] : [z[1][1], z[1][0]];
         $("#bk").innerHTML =
-          `<div><span>${z[0]} poster (${dm[0]} × ${dm[1]} cm)</span><span>${INR(z[2])}</span></div>${FN[P.fin][1] ? `<div><span>${FN[P.fin][0]} finish</span><span>+${INR(FN[P.fin][1])}</span></div>` : ""}<div><span>${P.qty} × ${INR(p.per)}</span><span>${INR(p.sub)}</span></div>${p.d ? `<div><span>Bulk discount (${Math.round(p.d * 100)}%)</span><span>−${INR(p.disc)}</span></div>` : ""}<div class="tot"><span>Total</span><span>${INR(p.tot)}</span></div>`;
+          `<div><span>${z[0]} poster (${dm[0]} × ${dm[1]} cm)</span><span>${INR(z[2])}</span></div><div><span>${P.qty} × ${INR(p.per)}</span><span>${INR(p.sub)}</span></div>${p.d ? `<div><span>Bulk discount (${Math.round(p.d * 100)}%)</span><span>−${INR(p.disc)}</span></div>` : ""}<div class="tot"><span>Total</span><span>${INR(p.tot)}</span></div>`;
       }
 
       /* controls */
@@ -1977,10 +1976,6 @@
       fillChips(
         "size",
         SZ.map((z, i) => [i, `${z[0]} · ${INR(z[2])}`]),
-      );
-      fillChips(
-        "fin",
-        FN.map((f, i) => [i, f[1] ? `${f[0]} +${INR(f[1])}` : f[0]]),
       );
       function psync() {
         SL.forEach((k) => {
@@ -2027,7 +2022,7 @@
         if (c) {
           const k = c.dataset.k,
             v = b.dataset.v;
-          P[k] = ["size", "fin", "font"].includes(k) ? +v : v;
+          P[k] = ["size", "font"].includes(k) ? +v : v;
           if (k == "size" || k == "orient") pcanvas();
           psync();
           pdraw();
@@ -2185,7 +2180,7 @@
         addItem({
           id: "custom" + Date.now(),
           name: "Custom poster",
-          o: `${SZ[P.size][0]} · ${P.orient == "p" ? "Portrait" : "Landscape"} · ${FN[P.fin][0]}`,
+          o: `${SZ[P.size][0]} · ${P.orient == "p" ? "Portrait" : "Landscape"}`,
           price: p.unit,
           qty: P.qty,
           img: t.toDataURL("image/jpeg", 0.8),
