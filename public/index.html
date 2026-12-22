@@ -929,6 +929,10 @@
                   accept="image/png,image/jpeg,image/webp"
                   hidden
               /></label>
+              <button class="btn" type="button" id="clear-photo" disabled>
+                Clear photo
+              </button>
+              <p class="hint">Choose one photo at a time; choosing another replaces it.</p>
             </details>
             <details class="grp" open>
               <summary>Size and paper</summary>
@@ -2249,6 +2253,18 @@
         psync();
         pdraw();
         pbk();
+        $("#clear-photo").disabled = false;
+      }
+      function clearPhoto() {
+        img = null;
+        up = 1;
+        vec = false;
+        Object.assign(P, DEF);
+        $("#pq").textContent = "";
+        $("#file").value = "";
+        $("#clear-photo").disabled = true;
+        psync();
+        pdraw();
       }
       function pload(f) {
         if (!f || !/^image\/(png|jpe?g|webp)$/.test(f.type))
@@ -2270,6 +2286,7 @@
         pload(e.target.files[0]);
         e.target.value = "";
       };
+      $("#clear-photo").onclick = clearPhoto;
       const dz = $("#drop");
       dz.ondragover = (e) => {
         e.preventDefault();
@@ -2305,23 +2322,11 @@
         });
       };
 
-      /* start with sample artwork so the studio is never empty */
+      /* Start with a blank poster; the studio should not inherit shop artwork. */
       pcanvas();
       psync();
       pbk();
       pdraw();
-      {
-        const pi = D.findIndex((p) => p[0] == "p");
-        if (pi >= 0) {
-          const sm = new Image(),
-            svg = decodeURIComponent(art(D[pi]).slice(U("").length)).replace(
-              "<svg ",
-              '<svg width="900" height="1200" ',
-            );
-          sm.onload = () => useImg(sm, true);
-          sm.src = U(svg);
-        }
-      }
     </script>
   </body>
 </html>
