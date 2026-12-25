@@ -1457,11 +1457,12 @@
         };
         return ["p", p.name, p.sub || "", a.motif, a.bg, a.main, a.accent, p];
       });
+      const category = (p) => p[7].trend || p[2] || "Poster";
       function art(p) {
-        const [k, n, s, m, bg, f, a] = p,
+        const [k, , s, m, bg, f, a] = p,
           mo = M[m](f, a, bg);
         return U(
-          `<svg ${X} viewBox="0 0 300 400"><rect width="300" height="400" fill="${bg}"/><rect x="12" y="12" width="276" height="376" fill="none" stroke="${C}" stroke-width="2"/>${mo}<text x="26" y="352" font-family="Impact,Arial Narrow,sans-serif" font-size="30" fill="${C}">${n.toUpperCase()}</text><text x="27" y="373" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="${C}">${s}</text></svg>`,
+          `<svg ${X} viewBox="0 0 300 400"><rect width="300" height="400" fill="${bg}"/><rect x="12" y="12" width="276" height="376" fill="none" stroke="${C}" stroke-width="2"/>${mo}<text x="26" y="352" font-family="Impact,Arial Narrow,sans-serif" font-size="30" fill="${C}">${category(p).toUpperCase()}</text><text x="27" y="373" font-family="Arial,sans-serif" font-size="9" letter-spacing="2" fill="${C}">${s}</text></svg>`,
         );
       }
       const AU = D.map((p) => p[7].   image || art(p));
@@ -1547,7 +1548,7 @@
         if (s != sel) {
           sel = s;
           const p = D[idx(s)];
-          $("#cn").textContent = p[1];
+          $("#cn").textContent = category(p);
           $("#cs").textContent = `Wall poster · from ${INR(price(p, 0))}`;
         }
         if (
@@ -1657,7 +1658,7 @@
           .filter((o) => match(o.p))
           .map(
             (o) =>
-              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>Poster · from ${INR(price(o.p, 0))}</span></button>`,
+              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${category(o.p)} poster" loading="lazy" decoding="async"><b>${category(o.p)}</b><span>Poster · from ${INR(price(o.p, 0))}</span></button>`,
           )
           .join("");
       }
@@ -1689,7 +1690,7 @@
       function drawP() {
         const p = D[cur.i],
           o = OPT[p[0]];
-        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${p[1]}" decoding="async"><div><button class="x" data-x aria-label="Close product details" title="Close product details">×</button><h2 class="disp">${p[1]}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z) * cur.q)}</button></div></div>`;
+        pd.innerHTML = `<div class="pg"><img src="${AU[cur.i]}" alt="${category(p)} poster" decoding="async"><div><button class="x" data-x aria-label="Close product details" title="Close product details">×</button><h2 class="disp">${category(p)}</h2><p class="lead">${o.txt}</p><b>Size</b>${chips(o.sz, "z", cur.z)}<div class="qty"><button data-q="-1" aria-label="Fewer">−</button><span>${cur.q}</span><button data-q="1" aria-label="More">+</button></div><button class="btn f" data-add>Add to cart · ${INR(price(p, cur.z) * cur.q)}</button></div></div>`;
       }
       pd.onclick = (e) => {
         const b = e.target.closest("button");
@@ -1713,6 +1714,7 @@
         addItem({
           id: p[1] + z,
           name: p[1],
+          category: category(p),
           o: o.sz[z][0],
           price: price(p, z),
           qty: q,
@@ -1775,6 +1777,12 @@
         f ? (f.qty += it.qty) : cart.push(it);
         save();
         rc();
+      }
+      function cartCategory(item) {
+        if (item.category) return item.category;
+        if (item.name === "Custom poster") return "Custom";
+        const product = D.find((p) => p[1] === item.name);
+        return product ? category(product) : "Poster";
         toast("Added to cart");
       }
       function totals() {
@@ -1793,7 +1801,7 @@
           ? cart
               .map(
                 (c, i) =>
-                  `<div class="row"><img src="${c.img}" alt="" loading="lazy" decoding="async"><div><b>${c.name}</b><small>${c.o}</small><div class="q"><button data-d="-1" data-i="${i}" aria-label="Fewer">−</button>${c.qty}<button data-d="1" data-i="${i}" aria-label="More">+</button><button data-r="${i}" style="width:auto;border:0;text-decoration:underline">Remove</button></div></div><span>${INR(c.price * c.qty)}</span></div>`,
+                  `<div class="row"><img src="${c.img}" alt="" loading="lazy" decoding="async"><div><b>${cartCategory(c)}</b><small>${c.o}</small><div class="q"><button data-d="-1" data-i="${i}" aria-label="Fewer">−</button>${c.qty}<button data-d="1" data-i="${i}" aria-label="More">+</button><button data-r="${i}" style="width:auto;border:0;text-decoration:underline">Remove</button></div></div><span>${INR(c.price * c.qty)}</span></div>`,
               )
               .join("")
           : "<p>Your cart is empty. Pick a poster in the shop or design your own in the studio.</p>";
@@ -2315,6 +2323,7 @@
         addItem({
           id: "custom" + Date.now(),
           name: "Custom poster",
+          category: "Custom",
           o: `${SZ[P.size][0]} · ${P.orient == "p" ? "Portrait" : "Landscape"}`,
           price: p.unit,
           qty: P.qty,
