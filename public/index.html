@@ -1386,6 +1386,17 @@
           });
         });
       });
+      const usedNames = new Set();
+      PRODUCTS.forEach((product) => {
+        const baseName = product.name.trim();
+        let name = baseName,
+          suffix = 2;
+        while (usedNames.has(name.toLocaleLowerCase())) {
+          name = `${baseName} (${suffix++})`;
+        }
+        product.name = name;
+        usedNames.add(name.toLocaleLowerCase());
+      });
       /* ===================== END OF EDIT BLOCK ===================== */
       const $ = (s) => document.querySelector(s),
         INR = (n) => "₹" + Math.round(n).toLocaleString("en-IN"),
@@ -1658,7 +1669,7 @@
           .filter((o) => match(o.p))
           .map(
             (o) =>
-              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${category(o.p)} poster" loading="lazy" decoding="async"><b>${category(o.p)}</b><span>Poster · from ${INR(price(o.p, 0))}</span></button>`,
+              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>${category(o.p)} · from ${INR(price(o.p, 0))}</span></button>`,
           )
           .join("");
       }
