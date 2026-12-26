@@ -2396,7 +2396,11 @@
         pdraw();
       }
       function pload(f) {
-        if (!f || !/^image\/(png|jpe?g|webp)$/.test(f.type))
+        if (
+          !f ||
+          (!/^image\/(png|jpe?g|webp)$/i.test(f.type) &&
+            !/\.(png|jpe?g|webp)$/i.test(f.name))
+        )
           return toast("Use a PNG, JPG or WebP photo");
         const u = URL.createObjectURL(f),
           im = new Image();
@@ -2414,6 +2418,7 @@
       }
       function renderPhotoList() {
         const list = $("#photo-list");
+        if (!list) return;
         list.innerHTML = photos
           .map((photo, i) =>
             `<button type="button" data-photo="${i}" class="${i === selectedPhoto ? "on" : ""}" title="${photo.name}"><img src="${photo.image.toDataURL("image/jpeg", 0.72)}" alt="${photo.name}"></button>`,
