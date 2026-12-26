@@ -1027,7 +1027,73 @@
           <div class="ctl">
             <details class="grp" open>
               <summary>1. How many photos?</summary>
-              <div class="print-options" data-k="qty"></div>
+              <div class="print-options">
+                <label class="photo-count" for="qty-select">
+                  <span>Number of photos</span>
+                  <select id="qty-select" aria-label="Number of photos">
+                    <option value="1">1 photo</option>
+                    <option value="2">2 photos</option>
+                    <option value="3">3 photos</option>
+                    <option value="4">4 photos</option>
+                    <option value="5">5 photos</option>
+                    <option value="6">6 photos</option>
+                    <option value="7">7 photos</option>
+                    <option value="8">8 photos</option>
+                    <option value="9">9 photos</option>
+                    <option value="10">10 photos</option>
+                    <option value="11">11 photos</option>
+                    <option value="12">12 photos</option>
+                    <option value="13">13 photos</option>
+                    <option value="14">14 photos</option>
+                    <option value="15">15 photos</option>
+                    <option value="16">16 photos</option>
+                    <option value="17">17 photos</option>
+                    <option value="18">18 photos</option>
+                    <option value="19">19 photos</option>
+                    <option value="20">20 photos</option>
+                    <option value="21">21 photos</option>
+                    <option value="22">22 photos</option>
+                    <option value="23">23 photos</option>
+                    <option value="24">24 photos</option>
+                    <option value="25">25 photos</option>
+                    <option value="26">26 photos</option>
+                    <option value="27">27 photos</option>
+                    <option value="28">28 photos</option>
+                    <option value="29">29 photos</option>
+                    <option value="30">30 photos</option>
+                    <option value="31">31 photos</option>
+                    <option value="32">32 photos</option>
+                    <option value="33">33 photos</option>
+                    <option value="34">34 photos</option>
+                    <option value="35">35 photos</option>
+                    <option value="36">36 photos</option>
+                    <option value="37">37 photos</option>
+                    <option value="38">38 photos</option>
+                    <option value="39">39 photos</option>
+                    <option value="40">40 photos</option>
+                    <option value="41">41 photos</option>
+                    <option value="42">42 photos</option>
+                    <option value="43">43 photos</option>
+                    <option value="44">44 photos</option>
+                    <option value="45">45 photos</option>
+                    <option value="46">46 photos</option>
+                    <option value="47">47 photos</option>
+                    <option value="48">48 photos</option>
+                    <option value="49">49 photos</option>
+                    <option value="50">50 photos</option>
+                    <option value="51">51 photos</option>
+                    <option value="52">52 photos</option>
+                    <option value="53">53 photos</option>
+                    <option value="54">54 photos</option>
+                    <option value="55">55 photos</option>
+                    <option value="56">56 photos</option>
+                    <option value="57">57 photos</option>
+                    <option value="58">58 photos</option>
+                    <option value="59">59 photos</option>
+                    <option value="60">60 photos</option>
+                  </select>
+                </label>
+              </div>
             </details>
             <details class="grp" open>
               <summary>2. Add your photos</summary>
@@ -1043,11 +1109,14 @@
               <button class="btn" type="button" id="clear-photo" disabled>
                 Clear photo
               </button>
-              <p class="hint">Choose one photo at a time; choosing another replaces it.</p>
+              <p class="hint">You can select multiple photos. Choose a thumbnail to preview it.</p>
             </details>
             <details class="grp" open>
               <summary>3. Size</summary>
-              <div class="size-options" data-k="size"></div>
+              <div class="size-options" data-k="size">
+                <button type="button" class="on" data-v="0">A4<small>21 × 29.7 cm</small></button>
+                <button type="button" data-v="1">A3<small>29.7 × 42 cm</small></button>
+              </div>
               <label>Orientation</label>
               <div class="chips" data-k="orient">
                 <button data-v="p">Portrait</button
@@ -2158,14 +2227,6 @@
         (document.querySelector(`#studio [data-k=${k}]`).innerHTML = list
           .map((o) => `<button data-v="${o[0]}">${o[1]}</button>`)
           .join(""));
-      document.querySelector("#studio [data-k=size]").innerHTML = SZ.map(
-        (z, i) =>
-          `<button data-v="${i}">${z[0]}<small>${z[1][0]} × ${z[1][1]} cm</small></button>`,
-      ).join("");
-      document.querySelector("#studio [data-k=qty]").innerHTML =
-        `<div class="photo-count"><span>Number of photos</span><select id="qty-select" aria-label="Number of photos">${[...Array(60)]
-          .map((_, i) => `<option value="${i + 1}"${P.qty === i + 1 ? " selected" : ""}>${i + 1} photo${i === 0 ? "" : "s"}</option>`)
-          .join("")}</select></div>`;
       function psync() {
         SL.forEach((k) => {
           $("#s-" + k).value = P[k];
