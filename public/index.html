@@ -1490,7 +1490,7 @@
       ring.innerHTML = [...Array(N)]
         .map(
           (_, k) =>
-            `<div class="card" style="transform:rotateY(${k * ST}deg) translateZ(calc(var(--w)*2.2))"><i style="background-image:url('${AU[idx(k)]}')"></i><i class="b" style="background-image:url('${AU[idx(k)]}')"></i></div>`,
+            `<div class="card" style="transform:rotateY(${k * ST}deg) translateZ(calc(var(--w)*2.55))"><i style="background-image:url('${AU[idx(k)]}')"></i><i class="b" style="background-image:url('${AU[idx(k)]}')"></i></div>`,
         )
         .join("");
       const cardEls = [...ring.children];
@@ -1532,7 +1532,7 @@
         rot += (tgt - rot) * rotEase;
         mx += (tmx - mx) * pointerEase;
         my += (tmy - my) * pointerEase;
-        ring.style.transform = `translateZ(${-W * 2.2}px) rotateX(${-14 - my * 5}deg) rotateY(${rot + mx * 8}deg)`;
+        ring.style.transform = `translateZ(${-W * 2.55}px) rotateX(${-14 - my * 5}deg) rotateY(${rot + mx * 8}deg)`;
         cardEls.forEach((c, k) => {
           const a = ((((k * ST + rot) % 360) + 540) % 360) - 180;
           const shadow = Math.min(0.62, (Math.abs(a) / 180) * 0.85);
