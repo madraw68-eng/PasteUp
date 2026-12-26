@@ -396,6 +396,83 @@
         width: 36px;
         height: 36px;
       }
+      .print-options {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin: 6px 0 18px;
+      }
+      .print-options button {
+        min-height: 58px;
+        border: 1px solid #c9c5ba;
+        border-width: 1px 1px 1px 0;
+        border-left: 4px solid transparent;
+        background: #fff;
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        text-align: left;
+      }
+      .print-options button.on {
+        border-top: 2px solid var(--ink);
+        border-bottom: 2px solid var(--ink);
+        border-right: 2px solid var(--ink);
+        border-left: 4px solid var(--ink);
+      }
+      .print-options button i {
+        width: 14px;
+        height: 14px;
+        border: 1px solid #aaa;
+        border-radius: 50%;
+        justify-self: center;
+      }
+      .print-options button.on i {
+        border: 4px solid var(--ink);
+        background: #fff;
+      }
+      .print-options .meta {
+        display: block;
+        color: var(--mut);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .print-options .price {
+        text-align: right;
+        font-weight: 900;
+        line-height: 1.1;
+      }
+      .print-options .price small {
+        display: block;
+        color: var(--mut);
+        font-size: 10px;
+        font-weight: 500;
+      }
+      .size-options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin: 6px 0 18px;
+      }
+      .size-options button {
+        min-height: 68px;
+        border: 1px solid #cbc7bc;
+        background: #fff;
+        font-weight: 800;
+      }
+      .size-options button.on {
+        border: 2px solid var(--ink);
+        background: var(--ink);
+        color: #fff;
+      }
+      .size-options small {
+        display: block;
+        color: inherit;
+        opacity: 0.68;
+        font-size: 11px;
+        font-weight: 500;
+      }
       #cart {
         position: fixed;
         top: 0;
@@ -718,6 +795,9 @@
         -webkit-backdrop-filter: blur(12px);
       }
       @media (max-width: 760px) {
+        .size-options {
+          grid-template-columns: repeat(2, 1fr);
+        }
         header {
           padding: 12px 16px;
           flex-wrap: wrap;
@@ -855,7 +935,6 @@
     ☰
   </button>
   <nav id="nav">
-        <a href="#shop">Shop</a>
         <a href="#studio">Poster studio</a>
         <button id="cb" aria-controls="cart" aria-expanded="false">
           Cart (<span id="cc">0</span>)
@@ -881,19 +960,6 @@
           </div>
         </div>
       </div>
-
-      <section id="shop">
-        <h2 class="disp">Stick it on the wall</h2>
-        <p class="lead">
-          Wall posters in A4 and A3. Printed in small runs,
-          shipped across India. Want your own photo on the wall? Use the poster
-          studio below.
-        </p>
-        <div class="chips" id="flt">
-          <button class="on" data-f="all">All</button>
-        </div>
-        <div id="grid"></div>
-      </section>
 
       <section id="studio">
         <h2 class="disp">Poster studio</h2>
@@ -921,7 +987,11 @@
           </div>
           <div class="ctl">
             <details class="grp" open>
-              <summary>Photo</summary>
+              <summary>1. How many photos?</summary>
+              <div class="print-options" data-k="qty"></div>
+            </details>
+            <details class="grp" open>
+              <summary>2. Add your photos</summary>
               <label class="drop" id="drop"
                 >Drop a PNG, JPG or WebP photo here, or click to choose<input
                   type="file"
@@ -935,9 +1005,8 @@
               <p class="hint">Choose one photo at a time; choosing another replaces it.</p>
             </details>
             <details class="grp" open>
-              <summary>Size and paper</summary>
-              <label>Size</label>
-              <div class="chips" data-k="size"></div>
+              <summary>3. Size</summary>
+              <div class="size-options" data-k="size"></div>
               <label>Orientation</label>
               <div class="chips" data-k="orient">
                 <button data-v="p">Portrait</button
@@ -1007,59 +1076,7 @@
                 <button data-act="rlook">Reset light and colour</button>
               </div>
             </details>
-            <details class="grp" open>
-              <summary>Border and text</summary>
-              <label class="sl"
-                >Border width<output id="o-bw"></output
-                ><input type="range" id="s-bw" min="0" max="12" step="0.5"
-              /></label>
-              <div class="cols">
-                <div>
-                  <label for="pbg">Paper colour</label
-                  ><input type="color" id="pbg" value="#f2e8d2" />
-                </div>
-                <div>
-                  <label for="ptc">Text colour</label
-                  ><input type="color" id="ptc" value="#17130f" />
-                </div>
-              </div>
-              <label for="ptitle">Title</label
-              ><input
-                type="text"
-                id="ptitle"
-                maxlength="40"
-                placeholder="Optional"
-              />
-              <label for="psub">Subtitle</label
-              ><input
-                type="text"
-                id="psub"
-                maxlength="60"
-                placeholder="Optional"
-              />
-              <label class="sl"
-                >Text size<output id="o-ts"></output
-                ><input type="range" id="s-ts" min="50" max="200" step="1"
-              /></label>
-              <label>Text position</label>
-              <div class="chips" data-k="tp">
-                <button data-v="below">Below photo</button
-                ><button data-v="top">On photo, top</button
-                ><button data-v="bottom">On photo, bottom</button>
-              </div>
-              <label>Text style</label>
-              <div class="chips" data-k="font">
-                <button data-v="0">Bold</button><button data-v="1">Serif</button
-                ><button data-v="2">Clean</button>
-              </div>
-            </details>
             <div class="bk" id="bk"></div>
-            <div class="qty">
-              <span>Quantity</span
-              ><button data-q="-1" aria-label="Fewer">−</button
-              ><span id="qv">1</span
-              ><button data-q="1" aria-label="More">+</button>
-            </div>
             <button class="btn f" id="sadd">Add to cart</button>
             <button class="btn" id="sdl">Download preview</button>
           </div>
@@ -1907,7 +1924,7 @@
         flt: "none",
       };
       const P = {
-        size: Math.min(1, SZ.length - 1),
+        size: 0,
         orient: "p",
         qty: 1,
         fit: "fill",
@@ -1921,7 +1938,7 @@
         font: 0,
         ...DEF,
       };
-      const SL = ["zoom", "rot", "fx", "fy", "bri", "con", "sat", "bw", "ts"],
+      const SL = ["zoom", "rot", "fx", "fy", "bri", "con", "sat"],
         UN = {
           zoom: "%",
           rot: "°",
@@ -1930,8 +1947,6 @@
           bri: "%",
           con: "%",
           sat: "%",
-          bw: "%",
-          ts: "%",
         };
       const cv = $("#cv"),
         g = cv.getContext("2d"),
@@ -2100,17 +2115,26 @@
         (document.querySelector(`#studio [data-k=${k}]`).innerHTML = list
           .map((o) => `<button data-v="${o[0]}">${o[1]}</button>`)
           .join(""));
-      fillChips(
-        "size",
-        SZ.map((z, i) => [i, `${z[0]} · ${INR(z[2])}`]),
-      );
+      document.querySelector("#studio [data-k=size]").innerHTML = SZ.map(
+        (z, i) =>
+          `<button data-v="${i}">${z[0]}<small>${z[1][0]} × ${z[1][1]} cm</small></button>`,
+      ).join("");
+      document.querySelector("#studio [data-k=qty]").innerHTML = [
+        [1, "1 photo", "Single print", "₹99", ""],
+        [4, "4 photos", "Buy 3 get 1 free", "₹297", "/ each ₹74"],
+        [7, "7 photos", "Most popular", "₹396", "/ each ₹57"],
+        [10, "10 photos", "Buy 4 get 1 free", "₹495", "/ each ₹50"],
+        [18, "18 photos", "Best value", "₹594", "/ each ₹33"],
+      ].map(([qty, title, meta, price, each]) =>
+        `<button data-v="${qty}"><i></i><span>${title}<small class="meta">${meta}</small></span><b class="price">${price}<small>${each}</small></b></button>`
+      ).join("");
       function psync() {
         SL.forEach((k) => {
           $("#s-" + k).value = P[k];
           $("#o-" + k).textContent = P[k] + UN[k];
         });
         stu
-          .querySelectorAll(".chips[data-k]")
+          .querySelectorAll("[data-k]")
           .forEach((c) =>
             [...c.children].forEach((b) =>
               b.classList.toggle("on", String(P[c.dataset.k]) === b.dataset.v),
@@ -2121,9 +2145,6 @@
             .querySelector(`[data-act=${a}]`)
             .setAttribute("aria-pressed", P[a]),
         );
-        $("#qv").textContent = P.qty;
-        $("#pbg").value = P.bg;
-        $("#ptc").value = P.tc;
       }
       stu.addEventListener("input", (e) => {
         const t = e.target,
@@ -2133,23 +2154,16 @@
           P[k] = +t.value;
           $("#o-" + k).textContent = t.value + UN[k];
           pdraw();
-          return;
         }
-        if (id == "ptitle") P.title = t.value;
-        else if (id == "psub") P.sub = t.value;
-        else if (id == "pbg") P.bg = t.value;
-        else if (id == "ptc") P.tc = t.value;
-        else return;
-        pdraw();
       });
       stu.addEventListener("click", (e) => {
         const b = e.target.closest("button");
         if (!b) return;
-        const c = b.closest(".chips[data-k]");
+        const c = b.closest("[data-k]");
         if (c) {
           const k = c.dataset.k,
             v = b.dataset.v;
-          P[k] = ["size", "font"].includes(k) ? +v : v;
+          P[k] = ["size", "font", "qty"].includes(k) ? +v : v;
           if (k == "size" || k == "orient") pcanvas();
           psync();
           pdraw();
