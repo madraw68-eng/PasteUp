@@ -402,6 +402,45 @@
         gap: 8px;
         margin: 6px 0 18px;
       }
+      .photo-count {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid #c9c5ba;
+        background: #fff;
+        padding: 10px 12px;
+      }
+      .photo-count select {
+        min-width: 110px;
+        border: 2px solid var(--ink);
+        background: #fff;
+        padding: 8px 10px;
+        font-weight: 800;
+      }
+      .photo-list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin: 10px 0 14px;
+      }
+      .photo-list button {
+        position: relative;
+        aspect-ratio: 1;
+        border: 2px solid transparent;
+        padding: 3px;
+        background: #fff;
+        overflow: hidden;
+      }
+      .photo-list button.on {
+        border-color: var(--ink);
+      }
+      .photo-list img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
       .print-options button {
         min-height: 58px;
         border: 1px solid #c9c5ba;
@@ -997,8 +1036,10 @@
                   type="file"
                   id="file"
                   accept="image/png,image/jpeg,image/webp"
+                  multiple
                   hidden
               /></label>
+              <div class="photo-list" id="photo-list"></div>
               <button class="btn" type="button" id="clear-photo" disabled>
                 Clear photo
               </button>
@@ -1955,7 +1996,9 @@
       let img = null,
         up = 1,
         vec = false,
-        dg = null;
+        dg = null,
+        photos = [],
+        selectedPhoto = -1;
       const cl = (v, a = -100, b = 100) => Math.max(a, Math.min(b, v)),
         wrap = (r) => ((((r + 180) % 360) + 360) % 360) - 180;
 
@@ -2119,20 +2162,16 @@
         (z, i) =>
           `<button data-v="${i}">${z[0]}<small>${z[1][0]} × ${z[1][1]} cm</small></button>`,
       ).join("");
-      document.querySelector("#studio [data-k=qty]").innerHTML = [
-        [1, "1 photo", "Single print", "₹99", ""],
-        [4, "4 photos", "Buy 3 get 1 free", "₹297", "/ each ₹74"],
-        [7, "7 photos", "Most popular", "₹396", "/ each ₹57"],
-        [10, "10 photos", "Buy 4 get 1 free", "₹495", "/ each ₹50"],
-        [18, "18 photos", "Best value", "₹594", "/ each ₹33"],
-      ].map(([qty, title, meta, price, each]) =>
-        `<button data-v="${qty}"><i></i><span>${title}<small class="meta">${meta}</small></span><b class="price">${price}<small>${each}</small></b></button>`
-      ).join("");
+      document.querySelector("#studio [data-k=qty]").innerHTML =
+        `<div class="photo-count"><span>Number of photos</span><select id="qty-select" aria-label="Number of photos">${[...Array(60)]
+          .map((_, i) => `<option value="${i + 1}"${P.qty === i + 1 ? " selected" : ""}>${i + 1} photo${i === 0 ? "" : "s"}</option>`)
+          .join("")}</select></div>`;
       function psync() {
         SL.forEach((k) => {
           $("#s-" + k).value = P[k];
           $("#o-" + k).textContent = P[k] + UN[k];
         });
+        if ($("#qty-select")) $("#qty-select").value = P.qty;
         stu
           .querySelectorAll("[data-k]")
           .forEach((c) =>
@@ -2149,6 +2188,11 @@
       stu.addEventListener("input", (e) => {
         const t = e.target,
           id = t.id;
+        if (id == "qty-select") {
+          P.qty = cl(+t.value, 1, 60);
+          pbk();
+          return;
+        }
         if (id.startsWith("s-")) {
           const k = id.slice(2);
           P[k] = +t.value;
@@ -2266,8 +2310,10 @@
         img = c;
         up = 1 / sc;
         vec = isVec;
-        Object.assign(P, DEF);
+        photos.push({ image: c, name: im.name || `Photo ${photos.length + 1}` });
+        selectedPhoto = photos.length - 1;
         P.orient = w > h ? "l" : "p";
+        renderPhotoList();
         pcanvas();
         psync();
         pdraw();
@@ -2278,9 +2324,12 @@
         img = null;
         up = 1;
         vec = false;
+        photos = [];
+        selectedPhoto = -1;
         Object.assign(P, DEF);
         $("#pq").textContent = "";
         $("#file").value = "";
+        $("#photo-list").innerHTML = "";
         $("#clear-photo").disabled = true;
         psync();
         pdraw();
@@ -2291,6 +2340,7 @@
         const u = URL.createObjectURL(f),
           im = new Image();
         im.onload = () => {
+          im.name = f.name;
           useImg(im, false);
           URL.revokeObjectURL(u);
           toast("Photo loaded");
@@ -2301,11 +2351,32 @@
         };
         im.src = u;
       }
+      function renderPhotoList() {
+        const list = $("#photo-list");
+        list.innerHTML = photos
+          .map((photo, i) =>
+            `<button type="button" data-photo="${i}" class="${i === selectedPhoto ? "on" : ""}" title="${photo.name}"><img src="${photo.image.toDataURL("image/jpeg", 0.72)}" alt="${photo.name}"></button>`,
+          )
+          .join("");
+      }
       $("#file").onchange = (e) => {
-        pload(e.target.files[0]);
+        [...e.target.files].forEach(pload);
         e.target.value = "";
       };
       $("#clear-photo").onclick = clearPhoto;
+      $("#photo-list").addEventListener("click", (e) => {
+        const button = e.target.closest("[data-photo]");
+        if (!button) return;
+        selectedPhoto = +button.dataset.photo;
+        const photo = photos[selectedPhoto];
+        if (!photo) return;
+        img = photo.image;
+        up = 1;
+        vec = false;
+        renderPhotoList();
+        pdraw();
+        $("#clear-photo").disabled = false;
+      });
       const dz = $("#drop");
       dz.ondragover = (e) => {
         e.preventDefault();
@@ -2315,7 +2386,7 @@
       dz.ondrop = (e) => {
         e.preventDefault();
         dz.classList.remove("over");
-        pload(e.dataTransfer.files[0]);
+        [...e.dataTransfer.files].forEach(pload);
       };
 
       $("#sdl").onclick = () => {
