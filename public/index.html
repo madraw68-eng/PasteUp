@@ -418,6 +418,13 @@
         padding: 8px 10px;
         font-weight: 800;
       }
+      .photo-count input {
+        width: 90px;
+        border: 2px solid var(--ink);
+        background: #fff;
+        padding: 8px 10px;
+        font-weight: 800;
+      }
       .photo-list {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -1019,7 +1026,7 @@
             </div>
             <p class="hint" id="dims"></p>
             <p class="hint" id="pq" aria-live="polite"></p>
-            <p class="hint">
+            <p class="hint" id="preview-instructions">
               Drag the photo to move it. Ctrl and scroll to zoom. Arrow keys
               nudge it.
             </p>
@@ -1028,9 +1035,9 @@
             <details class="grp" open>
               <summary>1. How many photos?</summary>
               <div class="print-options">
-                <label class="photo-count" for="qty-select">
+                <label class="photo-count" for="photo-count-select">
                   <span>Number of photos</span>
-                  <select id="qty-select" aria-label="Number of photos">
+                  <select id="photo-count-select" aria-label="Number of photos">
                     <option value="1">1 photo</option>
                     <option value="2">2 photos</option>
                     <option value="3">3 photos</option>
@@ -1093,6 +1100,17 @@
                     <option value="60">60 photos</option>
                   </select>
                 </label>
+                <label class="photo-count" for="print-qty-select">
+                  <span>Number of prints</span>
+                  <input
+                    id="print-qty-select"
+                    type="number"
+                    min="1"
+                    max="60"
+                    value="1"
+                    aria-label="Number of prints"
+                  />
+                </label>
               </div>
             </details>
             <details class="grp" open>
@@ -1109,7 +1127,9 @@
               <button class="btn" type="button" id="clear-photo" disabled>
                 Clear photo
               </button>
-              <p class="hint">You can select multiple photos. Choose a thumbnail to preview it.</p>
+              <p class="hint" id="photo-help">
+                Add photos in slot order. Choose a thumbnail to highlight its slot.
+              </p>
             </details>
             <details class="grp" open>
               <summary>3. Size</summary>
@@ -1767,39 +1787,41 @@
         match = (p) =>
           flt == "all" || (flt == "hot" && hot(p)) || flt == "t:" + p[7].trend;
       const trends = [...new Set(D.map((p) => p[7].trend).filter(Boolean))];
-      $("#flt").innerHTML = [
-        ["all", "All"],
-        ...(CONFIG.trending.length ? [["hot", "Trending now"]] : []),
-        ...trends.map((t) => ["t:" + t, t]),
-      ]
-        .map(
-          (o, i) =>
-            `<button data-f="${o[0]}" class="${i ? "" : "on"}">${o[1]}</button>`,
-        )
-        .join("");
-      function grid() {
-        $("#grid").innerHTML = D.map((p, i) => ({ p, i }))
-          .filter((o) => match(o.p))
+      if ($("#flt") && $("#grid")) {
+        $("#flt").innerHTML = [
+          ["all", "All"],
+          ...(CONFIG.trending.length ? [["hot", "Trending now"]] : []),
+          ...trends.map((t) => ["t:" + t, t]),
+        ]
           .map(
-            (o) =>
-              `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>${category(o.p)} · from ${INR(price(o.p, 0))}</span></button>`,
+            (o, i) =>
+              `<button data-f="${o[0]}" class="${i ? "" : "on"}">${o[1]}</button>`,
           )
           .join("");
-      }
-      grid();
-      $("#flt").onclick = (e) => {
-        const b = e.target.closest("button");
-        if (!b) return;
-        flt = b.dataset.f;
-        [...$("#flt").children].forEach((x) =>
-          x.classList.toggle("on", x == b),
-        );
+        function grid() {
+          $("#grid").innerHTML = D.map((p, i) => ({ p, i }))
+            .filter((o) => match(o.p))
+            .map(
+              (o) =>
+                `<button class="t" data-i="${o.i}">${hot(o.p) ? '<em class="hot">Trending</em>' : ""}<img src="${AU[o.i]}" alt="${o.p[1]}" loading="lazy" decoding="async"><b>${o.p[1]}</b><span>${category(o.p)} · from ${INR(price(o.p, 0))}</span></button>`,
+            )
+            .join("");
+        }
         grid();
-      };
-      $("#grid").onclick = (e) => {
-        const t = e.target.closest(".t");
-        if (t) openP(+t.dataset.i);
-      };
+        $("#flt").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          flt = b.dataset.f;
+          [...$("#flt").children].forEach((x) =>
+            x.classList.toggle("on", x == b),
+          );
+          grid();
+        };
+        $("#grid").onclick = (e) => {
+          const t = e.target.closest(".t");
+          if (t) openP(+t.dataset.i);
+        };
+      }
 
       /* ---------- Product dialog ---------- */
       let cur;
@@ -2036,6 +2058,7 @@
       const P = {
         size: 0,
         orient: "p",
+        photoCount: 1,
         qty: 1,
         fit: "fill",
         bw: 0,
@@ -2124,7 +2147,79 @@
         g.clearRect(0, 0, L.W, L.H);
         g.fillStyle = P.bg;
         g.fillRect(0, 0, L.W, L.H);
-        if (img) {
+        if (P.photoCount > 1) {
+          const aspect = 21 / 29.7,
+            cols = Math.ceil(Math.sqrt(P.photoCount * (L.W / L.H) / aspect)),
+            rows = Math.ceil(P.photoCount / cols),
+            gap = Math.min(b.w, b.h) * 0.025,
+            margin = Math.min(b.w, b.h) * 0.04,
+            cellH = Math.min(
+              (b.h - 2 * margin - (rows - 1) * gap) / rows,
+              (b.w - 2 * margin - (cols - 1) * gap) / (cols * aspect),
+            ),
+            cellW = cellH * aspect,
+            gridH = rows * cellH + (rows - 1) * gap,
+            y0 = b.y + (b.h - gridH) / 2;
+          let worstDpi = Infinity;
+          for (let i = 0; i < P.photoCount; i++) {
+            const photo = photos[i],
+              row = Math.floor(i / cols),
+              rowCount = Math.min(cols, P.photoCount - row * cols),
+              rowW = rowCount * cellW + (rowCount - 1) * gap,
+              frame = {
+                x: b.x + (b.w - rowW) / 2 + (i % cols) * (cellW + gap),
+                y: y0 + row * (cellH + gap),
+                w: cellW,
+                h: cellH,
+              };
+            g.save();
+            g.fillStyle = "#fffdf9";
+            g.fillRect(frame.x, frame.y, frame.w, frame.h);
+            if (photo) {
+              const iw = photo.image.width,
+                ih = photo.image.height,
+                k = (baseK(frame.w, frame.h, iw, ih) * P.zoom) / 100;
+              g.save();
+              g.beginPath();
+              g.rect(frame.x, frame.y, frame.w, frame.h);
+              g.clip();
+              g.translate(
+                frame.x + frame.w / 2 + (P.fx / 100) * frame.w,
+                frame.y + frame.h / 2 + (P.fy / 100) * frame.h,
+              );
+              g.rotate((P.rot * Math.PI) / 180);
+              g.scale(P.flipX ? -k : k, P.flipY ? -k : k);
+              if (FOK) g.filter = fstr();
+              g.imageSmoothingQuality = "high";
+              g.drawImage(photo.image, -iw / 2, -ih / 2);
+              g.restore();
+              const paperW = SZ[P.size][1][P.orient == "p" ? 0 : 1];
+              worstDpi = Math.min(
+                worstDpi,
+                ((L.W / (paperW / 2.54)) * photo.scale) / k,
+              );
+            } else {
+              g.fillStyle = "#51483d";
+              g.textAlign = "center";
+              g.textBaseline = "middle";
+              g.font = `700 ${Math.max(18, cellW * 0.11)}px Arial,sans-serif`;
+              g.fillText("+", frame.x + cellW / 2, frame.y + cellH * 0.46);
+              g.font = `700 ${Math.max(12, cellW * 0.055)}px Arial,sans-serif`;
+              g.fillText("A4", frame.x + cellW / 2, frame.y + cellH * 0.56);
+            }
+            g.strokeStyle = i === selectedPhoto ? "#17130f" : "#8d7b62";
+            g.lineWidth = Math.max(1, L.W / 850);
+            g.setLineDash([Math.max(3, L.W / 110), Math.max(2, L.W / 170)]);
+            g.strokeRect(frame.x, frame.y, frame.w, frame.h);
+            g.restore();
+          }
+          if (worstDpi === Infinity) $("#pq").textContent = "";
+          else
+            pquality(
+              (L.W / (SZ[P.size][1][P.orient == "p" ? 0 : 1] / 2.54)) /
+                worstDpi,
+            );
+        } else if (img) {
           const iw = img.width,
             ih = img.height,
             k = (baseK(b.w, b.h, iw, ih) * P.zoom) / 100;
@@ -2143,17 +2238,17 @@
           g.drawImage(img, -iw / 2, -ih / 2);
           g.restore();
           pquality(k);
-        }
+        } else $("#pq").textContent = "";
         ptext(L);
       }
-      function pquality(k) {
+      function pquality(k, scale = up) {
         const e = $("#pq");
         if (vec) {
           e.textContent = "";
           return;
         }
         const pw = SZ[P.size][1][P.orient == "p" ? 0 : 1],
-          dpi = Math.round(((cv.width / (pw / 2.54)) * up) / k);
+          dpi = Math.round(((cv.width / (pw / 2.54)) * scale) / k);
         e.textContent =
           dpi >= 200
             ? `Print quality: sharp (about ${dpi} dpi).`
@@ -2232,7 +2327,12 @@
           $("#s-" + k).value = P[k];
           $("#o-" + k).textContent = P[k] + UN[k];
         });
-        if ($("#qty-select")) $("#qty-select").value = P.qty;
+        $("#photo-count-select").value = P.photoCount;
+        $("#print-qty-select").value = P.qty;
+        $("#preview-instructions").textContent =
+          P.photoCount > 1
+            ? "Photos fill the slots in upload order. Drag, zoom and adjust all photos together."
+            : "Drag the photo to move it. Ctrl and scroll to zoom. Arrow keys nudge it.";
         stu
           .querySelectorAll("[data-k]")
           .forEach((c) =>
@@ -2249,8 +2349,17 @@
       stu.addEventListener("input", (e) => {
         const t = e.target,
           id = t.id;
-        if (id == "qty-select") {
+        if (id == "photo-count-select") {
+          P.photoCount = cl(+t.value, 1, 60);
+          if (P.photoCount > 1) P.orient = "l";
+          pcanvas();
+          psync();
+          pdraw();
+          return;
+        }
+        if (id == "print-qty-select") {
           P.qty = cl(+t.value, 1, 60);
+          t.value = P.qty;
           pbk();
           return;
         }
@@ -2371,9 +2480,13 @@
         img = c;
         up = 1 / sc;
         vec = isVec;
-        photos.push({ image: c, name: im.name || `Photo ${photos.length + 1}` });
+        photos.push({
+          image: c,
+          name: im.name || `Photo ${photos.length + 1}`,
+          scale: up,
+        });
         selectedPhoto = photos.length - 1;
-        P.orient = w > h ? "l" : "p";
+        if (P.photoCount === 1) P.orient = w > h ? "l" : "p";
         renderPhotoList();
         pcanvas();
         psync();
